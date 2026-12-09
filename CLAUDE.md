@@ -44,7 +44,7 @@ posto del BNO055, l'Arduino Nano ESP32.
 - **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli
   YOLO NCNN, PCA9685, LiPo 3S 2200 mAh, 3 buck.
 
-## Il codice (ultima versione: **Cingoli V3**, ultimo FIX: **170**)
+## Il codice (ultima versione: **Cingoli V4**, ultimo FIX: **171**)
 - `Cingoli_V1/` parte da **ClaudeRob V65** (robot a ruote, pull request #77 di Robocassano27): stessi nomi dei file
   (`RwdFoto.py`, `ViennaClsRobot.py`, `ViennaDataConf.py`, ...), così scatola nera, cabina e moviola restano uguali.
   I FIX 1-159 sono del robot a ruote; quelli del robot coi cingoli partono dal **FIX 160**.
@@ -60,6 +60,11 @@ posto del BNO055, l'Arduino Nano ESP32.
 - **Cingoli V3** (FIX 170): suoni (verdi, ostacolo, rampa, altalena, interruzione, arena, pallina presa e scaricata,
   uscita, arrivo) da `ViennaMonitor.evento()` con `aplay` in un thread, senza aspettare mai; suoni dei ragazzi in
   `~/suoni_cingoli/<nome>.wav`; prova `ProvaSuoni.py`. Nel simulatore: gare identiche alla V2.
+- **Cingoli V4** (FIX 171): comunicazione col robot compagno per SuperTeam e challenge (`ViennaSquadra.py`, lo stesso
+  file per il robot a ruote): Wi-Fi UDP/TCP porta 5005, pagina web porta 8080, Bluetooth classico (`/dev/rfcomm0` o
+  MAC); parole semplici una per riga; attesa della parola alla partenza (`SQUADRA_ASPETTA_PARTENZA`) e parole mandate
+  dagli eventi (`SQUADRA_EVENTI`); interruttore `SQUADRA` (spento nelle gare normali); `ProvaSquadra.py`;
+  `SQUADRA_LEGGIMI.md` con il kit in inglese per l'altra squadra. Nel simulatore identica alla V3 con `SQUADRA = False`.
 - **Prove fatte per la V1:** al banco con hardware finto (calcoli del GY-511 inclinato, cingoli, rotta fusa, cuoppo, riga
   vecchia del BNO055); simulatore V32 di Robocassano27 con `CINGOLI = False` e `CUOPPO = False`: gara identica alla V65
   campione per campione. Il simulatore non ha ancora cingoli e cuoppo. **Non ancora provata sul robot.**
