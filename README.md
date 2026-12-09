@@ -10,6 +10,7 @@ Versione attuale: **Cingoli V4** (FIX 171), provata nel simulatore coi cingoli; 
 - `Simulatore_Cingoli_V1/`: il simulatore del robot coi cingoli (gare virtuali sul PC, senza robot).
 - `Arduino/InoSensorCingoli/`: lo sketch dell'Arduino Nano ESP32 (4 laser, GY-511, switch).
 - `Meccanica_STL/`: i pezzi stampati in 3D (la base del robot coi cingoli).
+- `INTERRUTTORI.md`: tutti i `True` / `False` che i ragazzi possono cambiare, con cosa fanno (Cingoli V4).
 - `Strumenti/`: il controllo automatico delle versioni e l'analisi delle scatole nere.
 - `CLAUDE.md`: com'è fatto il robot e le regole di lavoro (lo legge anche Claude Code a ogni sessione).
 - `RIASSUNTO_ROBOT_A_RUOTE.md`: cosa abbiamo imparato col robot a ruote (repository `Giooooonni93/Robocassano27`).
