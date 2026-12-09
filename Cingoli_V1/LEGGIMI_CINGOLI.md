@@ -50,8 +50,9 @@ cuoppo (`cuo`) e la bussola (`gy`: bussola grezza, disturbo %, se sta correggend
 creduta" vuol dire che in quel momento la rotta viene solo dai motori.
 
 ## Cose da decidere con la squadra
-- **Dove esce la pallina** quando il cuoppo si gira all'indietro? Davanti o dietro il robot? Ora il robot si gira e
-  arriva al triangolo **in retromarcia** (`SCARICO_DI_SCHIENA = True`). Se la pallina esce davanti: `False`.
+- La pallina esce **dietro**, dall'apertura sul retro (confermato): davanti al triangolo il robot si gira e ci arriva
+  **in retromarcia** (`SCARICO_DI_SCHIENA = True`). Da provare: quanta retromarcia serve (`SCARICO_RETRO_S`) perché la
+  pallina cada dentro il triangolo e non sul bordo.
 - Il cuoppo tiene **una pallina alla volta** (come la pinza)? Il programma ne porta una alla volta.
 - Le velocità (`Vel`, `VelCrs`, `VelArena`, `VelRuota`) e i tempi delle manovre sono quelli del robot a ruote: vanno
   rifatti guardando le scatole nere.

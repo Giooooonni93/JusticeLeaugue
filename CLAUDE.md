@@ -21,8 +21,8 @@ posto del BNO055, l'Arduino Nano ESP32.
   trovano solo in software (`TaraCingoli.py`). I cingoli strisciano in curva: rotazioni meno ripetibili delle ruote.
 - **Presa delle palline: il "cuoppo"**, un cilindro con elastici sotto, mosso dal **servo del braccio** (DM996, PCA9685
   0x40, canale 4). Scende sulla pallina, gli elastici la bloccano, risale; per scaricare **si gira all'indietro**.
-  Dentro c'è un **laser** (quarto VL53L1X) che dice se la pallina c'è. Da chiarire: la pallina esce davanti o dietro il
-  robot (ora: dietro, `SCARICO_DI_SCHIENA = True`); una pallina alla volta?
+  Dentro c'è un **laser** (quarto VL53L1X) che dice se la pallina c'è. La pallina esce **dietro**, dall'apertura in alto
+  sul retro della base (confermato dal prof il 09/12): `SCARICO_DI_SCHIENA = True`. Da chiarire: una pallina alla volta?
 - **Orientamento: GY-511 (LSM303DLHC)**, non ci sono altri BNO055. Ha **accelerometro + magnetometro, NON il giroscopio**:
   - beccheggio e rollio dall'accelerometro (filtrati: ballano quando il robot accelera o sbatte);
   - la rotta dalla bussola, tarata col robot montato (`TaraGY511.py`) e **fusa con i comandi dei motori** (FIX 163): i
@@ -36,7 +36,7 @@ posto del BNO055, l'Arduino Nano ESP32.
   Laser (dai fori nell'STL): anteriore al centro del muso, 9,7 cm davanti al centro del robot; laterali al CENTRO dei
   fianchi (sul robot a ruote erano 4 cm più avanti); tutti a circa 4 cm d'altezza (z 40-42 mm nell'STL; l'altezza vera
   da terra dipende dai cingoli, da misurare). Ruote dentate dei cingoli a x = ±60 mm, cingolo lungo circa 17,5 cm.
-  Dietro, in alto, un'apertura larga 7 cm (z 60-75 mm): forse il passaggio della pallina allo scarico? Manca ancora la
+  Dietro, in alto, un'apertura larga 7 cm (z 60-75 mm): il passaggio della pallina allo scarico (confermato). Manca ancora la
   posizione delle camere: nel codice c'è quella del robot a ruote (camera linea 12 cm davanti al centro).
   Il cruscotto 3D (`Cingoli_V1/cruscotto/`) mostra la base nuova.
 - **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli

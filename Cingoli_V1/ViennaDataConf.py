@@ -646,7 +646,7 @@ PRESA_INDIETRO_S = 0.3            # [FIX 165] prima di abbassare il cuoppo arret
 PRESA_AVANTI_S = 0.6              # [FIX 165] col cuoppo abbassato a metà avanzo tanto: la pallina finisce sotto il cuoppo
 PRESA_META = 120                  # [FIX 165] angolo "a metà" (cuoppo davanti alla pallina, ancora sollevato)
 PRESA_SPINGI_S = 0.2              # [FIX 165] col cuoppo giù avanzo ancora un poco per infilare la pallina tra gli elastici
-SCARICO_DI_SCHIENA = True         # [FIX 165] True = la pallina esce DIETRO il robot (il cuoppo si gira all'indietro):
+SCARICO_DI_SCHIENA = True         # [FIX 165] True = la pallina esce DIETRO il robot, dall'apertura sul retro (confermato 09/12):
                                   # davanti al triangolo il robot si gira e ci arriva in retromarcia. False = esce davanti
 SCARICO_RETRO_S = 0.8             # [FIX 165] retromarcia verso il triangolo (dietro non ci sono laser: a tempo e controllando
                                   # che il robot non sia fermo contro il bordo)
