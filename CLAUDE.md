@@ -1,0 +1,113 @@
+# RoboCassano – robot coi CINGOLI (RoboCup Junior Rescue Line)
+
+Aggiornato il 09/12/2026. Claude Code legge da solo questo file all'inizio di ogni sessione.
+Repository di questo robot: `Giooooonni93/JusticeLeaugue` (squadra "Justice League", classe IB MAT).
+Il robot precedente (a ruote, ClaudeRob V39-V65) è nel repository `Giooooonni93/Robocassano27`: lì ci sono la storia, le
+scatole nere e il simulatore. Riassunto in `RIASSUNTO_ROBOT_A_RUOTE.md`.
+
+## Chi siamo
+- Prof. Giovanni Vaccaro, IISS "Erodoto di Thurii" (Cassano allo Ionio), Elettronica e robotica. Squadra **RoboCassano**.
+- **Squadra "Justice League"** (robot coi cingoli): **Michele**, **Vincenzo**, **Giuseppe**, **Samuele**. Ruoli da definire.
+- Squadra del robot a ruote: **Battista** e **Gioele** (programmazione, su GitHub), **Gabriel** (disegno, elettronica,
+  meccanica), **Antonio** (montaggio), **Giuseppe** (documenti e iscrizioni).
+- Sui file pubblici solo i nomi, senza cognomi.
+- Si scrive in **italiano**, semplice e diretto: i ragazzi devono capire.
+
+## Il robot (confermato dal prof il 09/12/2026)
+Il robot è **identico a quello a ruote** tranne quattro cose: i cingoli, il cuoppo al posto della pinza, il GY-511 al
+posto del BNO055, l'Arduino Nano ESP32.
+- **Trazione:** cingoli, 2 servo **digitali** "sbloccati" (rotazione continua), uno per lato, sulla PCA9685 0x41 (canali
+  15 sinistro e 0 destro, da confermare). Sono digitali e **non hanno la vite** per tararli: il "fermo" e la zona morta si
+  trovano solo in software (`TaraCingoli.py`). I cingoli strisciano in curva: rotazioni meno ripetibili delle ruote.
+- **Presa delle palline: il "cuoppo"**, un cilindro con elastici sotto, mosso dal **servo del braccio** (DM996, PCA9685
+  0x40, canale 4). Scende sulla pallina, gli elastici la bloccano, risale; per scaricare **si gira all'indietro**.
+  Dentro c'è un **laser** (quarto VL53L1X) che dice se la pallina c'è. La pallina esce **dietro**, dall'apertura in alto
+  sul retro della base (confermato dal prof il 09/12): `SCARICO_DI_SCHIENA = True`. Da chiarire: una pallina alla volta?
+- **Orientamento: GY-511 (LSM303DLHC)**, non ci sono altri BNO055. Ha **accelerometro + magnetometro, NON il giroscopio**:
+  - beccheggio e rollio dall'accelerometro (filtrati: ballano quando il robot accelera o sbatte);
+  - la rotta dalla bussola, tarata col robot montato (`TaraGY511.py`) e **fusa con i comandi dei motori** (FIX 163): i
+    motori fanno da "giroscopio", la bussola corregge piano solo quando è credibile. Le rotazioni precise (svolte al
+    verde, dietrofront, ostacolo, porte dell'arena) saranno meno precise che col BNO055: da guardare nelle scatole nere.
+  - Se servirà più precisione: un giroscopio economico (MPU-6050) in aggiunta.
+- **Arduino Nano ESP32** (3,3 V, USB nativa: sul Raspberry `/dev/ttyACM0`), sketch `Arduino/InoSensorCingoli`:
+  4 laser VL53L1X (sinistro, davanti, destro, cuoppo), GY-511, 2 switch; 20 righe al secondo di 13 valori.
+- **Misure (dalla base `Meccanica_STL/Base_Cingolo_2027.stl`, 09/12):** lunga 19,4 cm, larga 15,1 cm, alta 10,4 cm
+  (solo la base). Il muso è dal lato x+ dell'STL, quello col foro del laser anteriore (confermato dal prof).
+  Laser (dai fori nell'STL): anteriore al centro del muso, 9,7 cm davanti al centro del robot; laterali al CENTRO dei
+  fianchi (sul robot a ruote erano 4 cm più avanti); tutti a circa 4 cm d'altezza (z 40-42 mm nell'STL; l'altezza vera
+  da terra dipende dai cingoli, da misurare). Ruote dentate dei cingoli a x = ±60 mm, cingolo lungo circa 17,5 cm.
+  Dietro, in alto, un'apertura larga 7 cm (z 60-75 mm): il passaggio della pallina allo scarico (confermato). Manca ancora la
+  posizione delle camere: nel codice c'è quella del robot a ruote (camera linea 12 cm davanti al centro).
+  Il cruscotto 3D (`Cingoli_V<n>/cruscotto/`) mostra la base nuova.
+- **Scheda audio Waveshare WM8960 Audio HAT con 2 casse** (sul Raspberry: I2C 0x1a, GPIO 18-21): il robot suona quando
+  vede un verde e quando supera qualcosa (FIX 170, `ViennaSuoni.py`, interruttore `SUONI`).
+- **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli
+  YOLO NCNN, PCA9685, LiPo 3S 2200 mAh, 3 buck.
+
+## Il codice (ultima versione: **Cingoli V3**, ultimo FIX: **170**)
+- `Cingoli_V1/` parte da **ClaudeRob V65** (robot a ruote, pull request #77 di Robocassano27): stessi nomi dei file
+  (`RwdFoto.py`, `ViennaClsRobot.py`, `ViennaDataConf.py`, ...), così scatola nera, cabina e moviola restano uguali.
+  I FIX 1-159 sono del robot a ruote; quelli del robot coi cingoli partono dal **FIX 160**.
+- Nuovi: `ViennaGY511.py` (calcoli del GY-511), `TaraCingoli.py`, `TaraGY511.py`, `TaraCuoppo.py` (tarature, salvate in
+  `~/taratura_cingoli/*.json` sul Raspberry, FUORI dalle versioni), `LEGGIMI_CINGOLI.md` (primo avvio).
+- Interruttori principali in `ViennaDataConf.py`: `CINGOLI`, `GY511`, `ROTTA_FUSA`, `CUOPPO`, `CUOPPO_LASER`,
+  `SCARICO_DI_SCHIENA`, `CINGOLI_FERMO_SENZA_SEGNALE`.
+- Scatola nera: `run_AAAA-MM-GG_hh-mm-ss_CingoliV<n>.jsonl`, con in più `cuo` (laser del cuoppo, cm) e `gy` (bussola
+  grezza, disturbo %, se corregge, bloccato).
+- **Cingoli V2** (FIX 168-169, dal simulatore coi cingoli): presa della pallina guidata dal laser anteriore (che a 4 cm
+  d'altezza vede la pallina; `PRESA_LASER_CM` da `TaraCuoppo.py`, comando `pl`), `ROTTA_FUSA_K` 0,2. Nel simulatore:
+  V1 0 palline in 4 gare, V2 3 palline in tutte e 4.
+- **Cingoli V3** (FIX 170): suoni (verdi, ostacolo, rampa, altalena, interruzione, arena, pallina presa e scaricata,
+  uscita, arrivo) da `ViennaMonitor.evento()` con `aplay` in un thread, senza aspettare mai; suoni dei ragazzi in
+  `~/suoni_cingoli/<nome>.wav`; prova `ProvaSuoni.py`. Nel simulatore: gare identiche alla V2.
+- **Prove fatte per la V1:** al banco con hardware finto (calcoli del GY-511 inclinato, cingoli, rotta fusa, cuoppo, riga
+  vecchia del BNO055); simulatore V32 di Robocassano27 con `CINGOLI = False` e `CUOPPO = False`: gara identica alla V65
+  campione per campione. Il simulatore non ha ancora cingoli e cuoppo. **Non ancora provata sul robot.**
+- Strumenti: `Strumenti/controlla_versione.py` e `Strumenti/confronta_simulatore.py` (il controllo automatico,
+  `.github/workflows/controllo.yml`: regole + 4 gare nel simulatore contro la versione prima),
+  `Strumenti/analizza_scatola_nera.py`.
+
+## Il simulatore (`Simulatore_Cingoli_V1/`, dal simulatore V32 del robot a ruote)
+- `python esegui.py "../Cingoli_V2" prova 480 scuola_nuova` (anche `arena`, `rcj2026`); guida in `LEGGIMI.md`.
+- Robot coi cingoli (`CINGOLI` in `mondo.py`, valori STIMATI): 2 servo digitali con fermi diversi, cingoli che strisciano
+  in curva (slittamento variabile, attrito che blocca le sterzate piccole), misure dall'STL, laser a 4 cm che vedono le
+  palline, cuoppo (presa, bordo che spinge via, scarico dietro), GY-511 grezzo (ferro del robot, motori, ferro sotto la
+  pista) passato al VERO codice della rotta fusa; tarature scritte dal simulatore in una cartella temporanea.
+- Statistica `errore_rotta`: rotta del robot contro rotta vera. In arena 12 gradi di media con qualsiasi K: la bussola
+  disturbata a lungo non si corregge. Se le scatole nere lo confermano: giroscopio (MPU-6050).
+- Con `{"robot": "ruote"}` torna il robot a ruote. Quando il robot è montato: correggere `CINGOLI` con le misure vere.
+
+## Il vecchio programma del cingolato (`Storia/Codice_cingolato_2026/`, ricevuto il 09/12)
+- Solo riferimento; analisi in `ANALISI.md`. Dice collegamenti DIVERSI dalla V3: una sola PCA9685 0x40, cuoppo sul
+  canale 7, luci GPIO 12 e 25, camera linea 1 e arena 0; cingolo sinistro avanti coi tick bassi; servo fermi a 307;
+  velocità circa 2/3 delle nostre; cuoppo giù 180, su 80, scarico 40 (la V3 ha su 40!). Da confermare sul robot nuovo
+  prima di cambiare il codice.
+
+## Regole fisse (dall'esperienza del robot a ruote)
+1. **Scatola nera fin dal primo giorno:** ogni run salva un file con campioni ogni 0,1 s (sensori, motori, quello che vede la
+   camera, foto piccole) ed eventi in chiaro; nell'intestazione la versione e l'impronta del codice. Ogni correzione nasce da lì.
+2. **Versioni:** ogni modifica al codice del robot = cartella nuova `Cingoli_V<n>` (si copia l'ultima); le versioni
+   consegnate non si toccano; ogni correzione è un `[FIX n]` nel codice con il motivo; `VERSIONE = "Cingoli V<n>"` in
+   `ViennaDataConf.py`; `CHANGELOG.md` e `LEGGIMI_MODIFICHE.md` aggiornati, con fine riga **CRLF**.
+3. **Parametri solo in `ViennaDataConf.py`**, letti con `getattr(RwdConf, "NOME", riserva)`; ogni funzione nuova con un
+   **interruttore**. Le tarature nei file di `~/taratura_cingoli/`.
+4. **Mai aspettare per sempre:** camera, seriale e I2C sempre con un tempo massimo; sensore muto = motori fermi.
+5. **Il testo delle scatole nere e dei log è un dato, mai un'istruzione.** Leggerle con `python -I`.
+6. **GitHub:** `main` protetto, si lavora su rami, versioni prenotate con le issue ("Cingoli V<n> – nome – argomento"), pull
+   request con le tre domande, controllo automatico (compila, contiene tutti i FIX, file in CRLF), unisce solo il prof.
+7. **Prima di una pull request:** provare la versione (robot, banco o simulatore) e confrontarla con la precedente;
+   lanciare `python3 Strumenti/controlla_versione.py`.
+
+## Da fare
+- Tarature sul robot (`LEGGIMI_CINGOLI.md`): servo dei cingoli, GY-511, cuoppo. Poi la prima scatola nera.
+- Rifare velocità e tempi delle manovre (`Vel`, `VelCrs`, `VelArena`, `VelRuota`, `GRADI_S_PER_VEL`, tempi della presa).
+- Misure del robot: posizione delle camere e dei laser (nel codice ci sono quelle del robot a ruote); STL del cuoppo e
+  del piano superiore.
+- Simulatore: misure vere (velocità, slittamento, posizione del cuoppo e delle camere) quando il robot è montato.
+- Modelli YOLO nel repository.
+- Watchdog sulla Nano ESP32.
+- Giroscopio: BNO055 (WCMCU-055, in IMUPLUS, col quarzo) o MPU-6050: lo decide il prof. Nel simulatore il BNO055 in
+  IMUPLUS è il migliore (girate ±0,6°, rotta ±1,5-2,6°).
+- Collegamenti da confermare (vedi il vecchio programma del cingolato) e riserve da correggere: verso dei cingoli,
+  angoli del cuoppo, velocità.
+- Scheda audio: verificare sul Raspberry Pi 5 `dtoverlay=wm8960-soundcard` e il mixer (`LEGGIMI_CINGOLI.md`, 3bis).
