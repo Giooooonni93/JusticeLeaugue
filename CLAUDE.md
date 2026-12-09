@@ -32,8 +32,12 @@ posto del BNO055, l'Arduino Nano ESP32.
 - **Arduino Nano ESP32** (3,3 V, USB nativa: sul Raspberry `/dev/ttyACM0`), sketch `Arduino/InoSensorCingoli`:
   4 laser VL53L1X (sinistro, davanti, destro, cuoppo), GY-511, 2 switch; 20 righe al secondo di 13 valori.
 - **Misure (dalla base `Meccanica_STL/Base_Cingolo_2027.stl`, 09/12):** lunga 19,4 cm, larga 15,1 cm, alta 10,4 cm
-  (solo la base). Il muso è dal lato x+ dell'STL (quello con l'incavo ad arco): DA CONFERMARE. Mancano ancora la
-  posizione delle camere e dei laser: nel codice ci sono quelle del robot a ruote (camera linea 12 cm davanti al centro).
+  (solo la base). Il muso è dal lato x+ dell'STL, quello col foro del laser anteriore (confermato dal prof).
+  Laser (dai fori nell'STL): anteriore al centro del muso, 9,7 cm davanti al centro del robot; laterali al CENTRO dei
+  fianchi (sul robot a ruote erano 4 cm più avanti); tutti a circa 4 cm d'altezza (z 40-42 mm nell'STL; l'altezza vera
+  da terra dipende dai cingoli, da misurare). Ruote dentate dei cingoli a x = ±60 mm, cingolo lungo circa 17,5 cm.
+  Dietro, in alto, un'apertura larga 7 cm (z 60-75 mm): forse il passaggio della pallina allo scarico? Manca ancora la
+  posizione delle camere: nel codice c'è quella del robot a ruote (camera linea 12 cm davanti al centro).
   Il cruscotto 3D (`Cingoli_V1/cruscotto/`) mostra la base nuova.
 - **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli
   YOLO NCNN, PCA9685, LiPo 3S 2200 mAh, 3 buck.

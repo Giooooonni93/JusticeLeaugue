@@ -336,7 +336,7 @@ function crea3D() {
   const impronta = new T.Mesh(new T.PlaneGeometry(14, 7.7), new T.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0.55, depthWrite: false }));
   impronta.rotation.x = -Math.PI / 2; impronta.position.set(0, 0.12, 11 + 3.85); rob.add(impronta);
   // laser: sinistra, fronte, destra (posizione e direzione come sul robot)
-  const laser = [[-7.5, 4, 4, -1, 0], [0, 4, 11, 0, 1], [7.5, 4, 4, 1, 0]].map(([x, y, z, dx, dz]) => {
+  const laser = [[-7.6, 4, 0, -1, 0], [0, 4.2, 9.7, 0, 1], [7.6, 4, 0, 1, 0]]   /* robot coi cingoli: laterali al centro del fianco, frontale sul muso (Base_Cingolo_2027.stl) */.map(([x, y, z, dx, dz]) => {
     // raggio = cilindro sottile lungo 1 cm, allungato alla distanza letta
     const geo = new T.CylinderGeometry(0.45, 0.45, 1, 10); geo.rotateX(Math.PI / 2); geo.translate(0, 0, 0.5);
     const mat = new T.MeshBasicMaterial({ color: 0x4fc29a, transparent: true, opacity: 0.9 });
