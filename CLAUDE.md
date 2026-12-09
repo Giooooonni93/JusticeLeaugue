@@ -77,6 +77,12 @@ posto del BNO055, l'Arduino Nano ESP32.
   disturbata a lungo non si corregge. Se le scatole nere lo confermano: giroscopio (MPU-6050).
 - Con `{"robot": "ruote"}` torna il robot a ruote. Quando il robot è montato: correggere `CINGOLI` con le misure vere.
 
+## Il vecchio programma del cingolato (`Storia/Codice_cingolato_2026/`, ricevuto il 09/12)
+- Solo riferimento; analisi in `ANALISI.md`. Dice collegamenti DIVERSI dalla V3: una sola PCA9685 0x40, cuoppo sul
+  canale 7, luci GPIO 12 e 25, camera linea 1 e arena 0; cingolo sinistro avanti coi tick bassi; servo fermi a 307;
+  velocità circa 2/3 delle nostre; cuoppo giù 180, su 80, scarico 40 (la V3 ha su 40!). Da confermare sul robot nuovo
+  prima di cambiare il codice.
+
 ## Regole fisse (dall'esperienza del robot a ruote)
 1. **Scatola nera fin dal primo giorno:** ogni run salva un file con campioni ogni 0,1 s (sensori, motori, quello che vede la
    camera, foto piccole) ed eventi in chiaro; nell'intestazione la versione e l'impronta del codice. Ogni correzione nasce da lì.
@@ -100,4 +106,8 @@ posto del BNO055, l'Arduino Nano ESP32.
 - Simulatore: misure vere (velocità, slittamento, posizione del cuoppo e delle camere) quando il robot è montato.
 - Modelli YOLO nel repository.
 - Watchdog sulla Nano ESP32.
+- Giroscopio: BNO055 (WCMCU-055, in IMUPLUS, col quarzo) o MPU-6050: lo decide il prof. Nel simulatore il BNO055 in
+  IMUPLUS è il migliore (girate ±0,6°, rotta ±1,5-2,6°).
+- Collegamenti da confermare (vedi il vecchio programma del cingolato) e riserve da correggere: verso dei cingoli,
+  angoli del cuoppo, velocità.
 - Scheda audio: verificare sul Raspberry Pi 5 `dtoverlay=wm8960-soundcard` e il mixer (`LEGGIMI_CINGOLI.md`, 3bis).
