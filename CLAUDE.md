@@ -39,10 +39,12 @@ posto del BNO055, l'Arduino Nano ESP32.
   Dietro, in alto, un'apertura larga 7 cm (z 60-75 mm): il passaggio della pallina allo scarico (confermato). Manca ancora la
   posizione delle camere: nel codice c'è quella del robot a ruote (camera linea 12 cm davanti al centro).
   Il cruscotto 3D (`Cingoli_V<n>/cruscotto/`) mostra la base nuova.
+- **Scheda audio Waveshare WM8960 Audio HAT con 2 casse** (sul Raspberry: I2C 0x1a, GPIO 18-21): il robot suona quando
+  vede un verde e quando supera qualcosa (FIX 170, `ViennaSuoni.py`, interruttore `SUONI`).
 - **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli
   YOLO NCNN, PCA9685, LiPo 3S 2200 mAh, 3 buck.
 
-## Il codice (ultima versione: **Cingoli V2**, ultimo FIX: **169**)
+## Il codice (ultima versione: **Cingoli V3**, ultimo FIX: **170**)
 - `Cingoli_V1/` parte da **ClaudeRob V65** (robot a ruote, pull request #77 di Robocassano27): stessi nomi dei file
   (`RwdFoto.py`, `ViennaClsRobot.py`, `ViennaDataConf.py`, ...), così scatola nera, cabina e moviola restano uguali.
   I FIX 1-159 sono del robot a ruote; quelli del robot coi cingoli partono dal **FIX 160**.
@@ -55,6 +57,9 @@ posto del BNO055, l'Arduino Nano ESP32.
 - **Cingoli V2** (FIX 168-169, dal simulatore coi cingoli): presa della pallina guidata dal laser anteriore (che a 4 cm
   d'altezza vede la pallina; `PRESA_LASER_CM` da `TaraCuoppo.py`, comando `pl`), `ROTTA_FUSA_K` 0,2. Nel simulatore:
   V1 0 palline in 4 gare, V2 3 palline in tutte e 4.
+- **Cingoli V3** (FIX 170): suoni (verdi, ostacolo, rampa, altalena, interruzione, arena, pallina presa e scaricata,
+  uscita, arrivo) da `ViennaMonitor.evento()` con `aplay` in un thread, senza aspettare mai; suoni dei ragazzi in
+  `~/suoni_cingoli/<nome>.wav`; prova `ProvaSuoni.py`. Nel simulatore: gare identiche alla V2.
 - **Prove fatte per la V1:** al banco con hardware finto (calcoli del GY-511 inclinato, cingoli, rotta fusa, cuoppo, riga
   vecchia del BNO055); simulatore V32 di Robocassano27 con `CINGOLI = False` e `CUOPPO = False`: gara identica alla V65
   campione per campione. Il simulatore non ha ancora cingoli e cuoppo. **Non ancora provata sul robot.**
@@ -95,3 +100,4 @@ posto del BNO055, l'Arduino Nano ESP32.
 - Simulatore: misure vere (velocità, slittamento, posizione del cuoppo e delle camere) quando il robot è montato.
 - Modelli YOLO nel repository.
 - Watchdog sulla Nano ESP32.
+- Scheda audio: verificare sul Raspberry Pi 5 `dtoverlay=wm8960-soundcard` e il mixer (`LEGGIMI_CINGOLI.md`, 3bis).

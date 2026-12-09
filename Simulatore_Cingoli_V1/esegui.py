@@ -6,7 +6,7 @@ Uso:
     scenario = rcj2026 (campo 2026 a piastrelle, punteggio ufficiale), gara (percorso vecchio), arena (parte davanti all'ingresso)
                oppure arena_parete (arena della scuola: ingresso e uscita sullo stesso muro)
 Esempio:
-    python esegui.py "../Cingoli_V2" prova 480 scuola_nuova
+    python esegui.py "../Cingoli_V3" prova 480 scuola_nuova
 
 Produce: replay_<nome_prova>.json  (da aprire con crea_replay.py)
 """

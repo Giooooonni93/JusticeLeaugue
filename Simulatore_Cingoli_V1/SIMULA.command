@@ -3,11 +3,11 @@
 #  SIMULATORE del robot coi cingoli - doppio clic nel Finder (Mac, anche M1/M2/M3)
 #  Dal Terminale:  ./SIMULA.command [campo] [cartella del codice]
 #    campo: scuola_nuova (se non lo scrivete: la pista della scuola a piastrelle), scuola_nuova_buio, rcj2026, lunga, contorto, gara, arena, arena_parete, scuola, scuola_rampa, scuola_basso, scuola_parete
-#    codice: ../Cingoli_V2 (se non lo scrivete)
+#    codice: ../Cingoli_V3 (se non lo scrivete)
 # ============================================================
 cd "$(dirname "$0")" || exit 1
 CAMPO="${1:-scuola_nuova}"
-CODICE="${2:-../Cingoli_V2}"
+CODICE="${2:-../Cingoli_V3}"
 
 if ! command -v python3 >/dev/null 2>&1; then
     echo "Manca Python 3: installatelo da python.org (versione per macOS) e riprovate."
@@ -27,7 +27,7 @@ fi
 if [ ! -f "$CODICE/RwdFoto.py" ]; then
     echo "Non trovo $CODICE/RwdFoto.py"
     echo "Mettete la cartella del codice del robot accanto a questa, oppure scrivete il percorso:"
-    echo "  ./SIMULA.command scuola_nuova \"/percorso/Cingoli_V2\""
+    echo "  ./SIMULA.command scuola_nuova \"/percorso/Cingoli_V3\""
     read -r -p "Premete Invio per chiudere"
     exit 1
 fi

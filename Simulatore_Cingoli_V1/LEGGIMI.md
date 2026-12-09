@@ -5,11 +5,11 @@ robot a ruote (repository Robocassano27): piste, luci, YOLO "oracolo", replay so
 
 ```
 pip install numpy opencv-python
-python esegui.py "../Cingoli_V2" prova 480 scuola_nuova
+python esegui.py "../Cingoli_V3" prova 480 scuola_nuova
 python crea_replay.py prova.html replay_prova.json:"La mia prova"
 ```
 Scenari utili: `scuola_nuova` (la pista della scuola), `arena` (parte davanti all'ingresso: si provano presa e
-scarico), `rcj2026`. Su Windows e Mac: doppio clic su `SIMULA.bat` / `SIMULA.command` (usano `../Cingoli_V2`).
+scarico), `rcj2026`. Su Windows e Mac: doppio clic su `SIMULA.bat` / `SIMULA.command` (usano `../Cingoli_V3`).
 
 ## Il robot coi cingoli (`CINGOLI` in `mondo.py`: valori STIMATI, il robot non è ancora montato)
 - **Due servo digitali** (canali 15 e 0), ognuno col suo "fermo" (306 e 309) e la sua zona morta: senza taratura il

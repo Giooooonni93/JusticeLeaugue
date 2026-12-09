@@ -3,13 +3,13 @@ rem ============================================================
 rem  SIMULATORE del robot coi cingoli - doppio clic per una gara simulata
 rem  Da terminale:  SIMULA.bat [campo] [cartella del codice]
 rem    campo: scuola_nuova (se non lo scrivete: la pista della scuola a piastrelle), scuola_nuova_buio, rcj2026, lunga, contorto, gara, arena, arena_parete, scuola, scuola_rampa, scuola_basso, scuola_parete
-rem    codice: ..\Cingoli_V2 (se non lo scrivete)
+rem    codice: ..\Cingoli_V3 (se non lo scrivete)
 rem ============================================================
 cd /d "%~dp0"
 set CAMPO=%~1
 if "%CAMPO%"=="" set CAMPO=scuola_nuova
 set CODICE=%~2
-if "%CODICE%"=="" set CODICE=..\Cingoli_V2
+if "%CODICE%"=="" set CODICE=..\Cingoli_V3
 
 set PY=python
 where py >nul 2>nul && set PY=py
@@ -23,7 +23,7 @@ if errorlevel 1 (
 if not exist "%CODICE%\RwdFoto.py" (
     echo Non trovo %CODICE%\RwdFoto.py
     echo Mettete la cartella del codice del robot accanto a questa, oppure scrivete il percorso:
-    echo   SIMULA.bat scuola_nuova "C:\percorso\Cingoli_V2"
+    echo   SIMULA.bat scuola_nuova "C:\percorso\Cingoli_V3"
     pause
     exit /b 1
 )
