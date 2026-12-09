@@ -1,0 +1,36 @@
+# IL CONTROLLO AUTOMATICO del robot coi cingoli (come per il robot a ruote, repository Robocassano27).
+# A ogni pull request verso main GitHub controlla da solo la versione nuova (Strumenti/controlla_versione.py):
+# compila, VERSIONE = nome della cartella, contiene TUTTI i FIX delle versioni già unite, CHANGELOG e LEGGIMI in
+# CRLF, nessuna versione già unita toccata. Verde = OK, rosso = c'è da sistemare.
+# La gara nel simulatore si aggiungerà quando ci sarà il simulatore coi cingoli.
+name: Controllo versione
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regole:
+    name: Regole della squadra
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Quale versione controllo
+        id: quale
+        run: |
+          BASE="origin/${{ github.base_ref || 'main' }}"
+          V=$(git diff --name-only "$BASE"...HEAD | grep -o '^Cingoli_V[0-9]*/' | sort -t V -k2 -n | uniq | tail -1 | tr -d /)
+          [ -z "$V" ] && V=$(ls -d Cingoli_V[0-9]* | sort -t V -k2 -n | tail -1)
+          echo "versione=$V" >> "$GITHUB_OUTPUT"
+          echo "Versione da controllare: $V"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Controllo delle regole
+        run: python3 Strumenti/controlla_versione.py "${{ steps.quale.outputs.versione }}" --base "origin/${{ github.base_ref || 'main' }}"
