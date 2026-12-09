@@ -38,11 +38,11 @@ posto del BNO055, l'Arduino Nano ESP32.
   da terra dipende dai cingoli, da misurare). Ruote dentate dei cingoli a x = ±60 mm, cingolo lungo circa 17,5 cm.
   Dietro, in alto, un'apertura larga 7 cm (z 60-75 mm): il passaggio della pallina allo scarico (confermato). Manca ancora la
   posizione delle camere: nel codice c'è quella del robot a ruote (camera linea 12 cm davanti al centro).
-  Il cruscotto 3D (`Cingoli_V1/cruscotto/`) mostra la base nuova.
+  Il cruscotto 3D (`Cingoli_V<n>/cruscotto/`) mostra la base nuova.
 - **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli
   YOLO NCNN, PCA9685, LiPo 3S 2200 mAh, 3 buck.
 
-## Il codice (ultima versione: **Cingoli V1**, ultimo FIX: **167**)
+## Il codice (ultima versione: **Cingoli V2**, ultimo FIX: **169**)
 - `Cingoli_V1/` parte da **ClaudeRob V65** (robot a ruote, pull request #77 di Robocassano27): stessi nomi dei file
   (`RwdFoto.py`, `ViennaClsRobot.py`, `ViennaDataConf.py`, ...), così scatola nera, cabina e moviola restano uguali.
   I FIX 1-159 sono del robot a ruote; quelli del robot coi cingoli partono dal **FIX 160**.
@@ -52,11 +52,25 @@ posto del BNO055, l'Arduino Nano ESP32.
   `SCARICO_DI_SCHIENA`, `CINGOLI_FERMO_SENZA_SEGNALE`.
 - Scatola nera: `run_AAAA-MM-GG_hh-mm-ss_CingoliV<n>.jsonl`, con in più `cuo` (laser del cuoppo, cm) e `gy` (bussola
   grezza, disturbo %, se corregge, bloccato).
+- **Cingoli V2** (FIX 168-169, dal simulatore coi cingoli): presa della pallina guidata dal laser anteriore (che a 4 cm
+  d'altezza vede la pallina; `PRESA_LASER_CM` da `TaraCuoppo.py`, comando `pl`), `ROTTA_FUSA_K` 0,2. Nel simulatore:
+  V1 0 palline in 4 gare, V2 3 palline in tutte e 4.
 - **Prove fatte per la V1:** al banco con hardware finto (calcoli del GY-511 inclinato, cingoli, rotta fusa, cuoppo, riga
   vecchia del BNO055); simulatore V32 di Robocassano27 con `CINGOLI = False` e `CUOPPO = False`: gara identica alla V65
   campione per campione. Il simulatore non ha ancora cingoli e cuoppo. **Non ancora provata sul robot.**
-- Strumenti: `Strumenti/controlla_versione.py` (il controllo automatico, `.github/workflows/controllo.yml`),
+- Strumenti: `Strumenti/controlla_versione.py` e `Strumenti/confronta_simulatore.py` (il controllo automatico,
+  `.github/workflows/controllo.yml`: regole + 4 gare nel simulatore contro la versione prima),
   `Strumenti/analizza_scatola_nera.py`.
+
+## Il simulatore (`Simulatore_Cingoli_V1/`, dal simulatore V32 del robot a ruote)
+- `python esegui.py "../Cingoli_V2" prova 480 scuola_nuova` (anche `arena`, `rcj2026`); guida in `LEGGIMI.md`.
+- Robot coi cingoli (`CINGOLI` in `mondo.py`, valori STIMATI): 2 servo digitali con fermi diversi, cingoli che strisciano
+  in curva (slittamento variabile, attrito che blocca le sterzate piccole), misure dall'STL, laser a 4 cm che vedono le
+  palline, cuoppo (presa, bordo che spinge via, scarico dietro), GY-511 grezzo (ferro del robot, motori, ferro sotto la
+  pista) passato al VERO codice della rotta fusa; tarature scritte dal simulatore in una cartella temporanea.
+- Statistica `errore_rotta`: rotta del robot contro rotta vera. In arena 12 gradi di media con qualsiasi K: la bussola
+  disturbata a lungo non si corregge. Se le scatole nere lo confermano: giroscopio (MPU-6050).
+- Con `{"robot": "ruote"}` torna il robot a ruote. Quando il robot è montato: correggere `CINGOLI` con le misure vere.
 
 ## Regole fisse (dall'esperienza del robot a ruote)
 1. **Scatola nera fin dal primo giorno:** ogni run salva un file con campioni ogni 0,1 s (sensori, motori, quello che vede la
@@ -78,6 +92,6 @@ posto del BNO055, l'Arduino Nano ESP32.
 - Rifare velocità e tempi delle manovre (`Vel`, `VelCrs`, `VelArena`, `VelRuota`, `GRADI_S_PER_VEL`, tempi della presa).
 - Misure del robot: posizione delle camere e dei laser (nel codice ci sono quelle del robot a ruote); STL del cuoppo e
   del piano superiore.
-- Simulatore coi cingoli (slittamento in curva) e col cuoppo.
+- Simulatore: misure vere (velocità, slittamento, posizione del cuoppo e delle camere) quando il robot è montato.
 - Modelli YOLO nel repository.
 - Watchdog sulla Nano ESP32.

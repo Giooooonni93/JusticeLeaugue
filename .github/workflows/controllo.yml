@@ -2,7 +2,8 @@
 # A ogni pull request verso main GitHub controlla da solo la versione nuova (Strumenti/controlla_versione.py):
 # compila, VERSIONE = nome della cartella, contiene TUTTI i FIX delle versioni già unite, CHANGELOG e LEGGIMI in
 # CRLF, nessuna versione già unita toccata. Verde = OK, rosso = c'è da sistemare.
-# La gara nel simulatore si aggiungerà quando ci sarà il simulatore coi cingoli.
+# Poi la fa girare nel simulatore coi cingoli contro la versione prima (Strumenti/confronta_simulatore.py):
+# rosso solo con un errore Python; la tabella (palline, LoP, errore della rotta) è nella pagina "Summary".
 name: Controllo versione
 
 on:
@@ -17,6 +18,8 @@ jobs:
   regole:
     name: Regole della squadra
     runs-on: ubuntu-latest
+    outputs:
+      versione: ${{ steps.quale.outputs.versione }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,3 +37,18 @@ jobs:
           python-version: "3.11"
       - name: Controllo delle regole
         run: python3 Strumenti/controlla_versione.py "${{ steps.quale.outputs.versione }}" --base "origin/${{ github.base_ref || 'main' }}"
+
+  simulatore:
+    name: Prova nel simulatore coi cingoli
+    runs-on: ubuntu-latest
+    needs: regole
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Librerie del simulatore
+        run: pip install numpy opencv-python-headless
+      - name: Gare nel simulatore (nuova contro precedente)
+        run: python3 Strumenti/confronta_simulatore.py "${{ needs.regole.outputs.versione }}"

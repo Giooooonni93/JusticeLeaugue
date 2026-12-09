@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Simulatore coi cingoli: file rigenerabili
+Simulatore_Cingoli_*/replay_*.json
+Simulatore_Cingoli_*/replay.html
+Simulatore_Cingoli_*/*.html.replay
+Simulatore_Cingoli_*/foto_simulate/
+Simulatore_Cingoli_*/scatole_simulate/
