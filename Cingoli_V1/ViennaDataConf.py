@@ -124,7 +124,7 @@ INGRESSO_STRISCIA_CM = 25   # [FIX 71] lunghezza della striscia argento dell'ing
 INGRESSO_TOLLERANZA_CM = 3  # [FIX 71] fuori centro di meno di così: si entra senza spostarsi
 INGRESSO_AGGANCIO_GRADI = 40   # [FIX 96] la direzione d'ingresso si aggancia al lato delle piastrelle più vicino
                             # se dista meno di così (prima 25: con 26 gradi di errore il robot entrava storto)
-ROBOT_LARGHEZZA_CM = 15.6   # [FIX 96] larghezza del robot (per i commenti: porta ~28 cm, restano ~6 cm per lato)
+ROBOT_LARGHEZZA_CM = 15.1   # [FIX 96] larghezza del robot (per i commenti: porta ~28 cm, restano ~6 cm per lato). [FIX 160] robot coi cingoli: 15,1 cm (Meccanica_STL/Base_Cingolo_2027.stl, lunga 19,4 cm); il robot a ruote era 15,6
 ENTRATA_TENTATIVI = 5       # [FIX 101] prima 3. [FIX 96] quante volte riprovare la porta se un fianco resta agganciato allo stipite
 ENTRATA_SPOSTA_CM = 4.0     # [FIX 101] prima 3: si prova a +4, +8, poi -4, -8 cm. [FIX 96] di quanto spostarsi di lato (lontano dallo stipite) prima di riprovare
 ENTRATA_STORTO_GRADI = 8    # [FIX 96] nella porta: se il robot si gira da solo di più di così, un fianco è agganciato

@@ -31,6 +31,10 @@ posto del BNO055, l'Arduino Nano ESP32.
   - Se servirà più precisione: un giroscopio economico (MPU-6050) in aggiunta.
 - **Arduino Nano ESP32** (3,3 V, USB nativa: sul Raspberry `/dev/ttyACM0`), sketch `Arduino/InoSensorCingoli`:
   4 laser VL53L1X (sinistro, davanti, destro, cuoppo), GY-511, 2 switch; 20 righe al secondo di 13 valori.
+- **Misure (dalla base `Meccanica_STL/Base_Cingolo_2027.stl`, 09/12):** lunga 19,4 cm, larga 15,1 cm, alta 10,4 cm
+  (solo la base). Il muso è dal lato x+ dell'STL (quello con l'incavo ad arco): DA CONFERMARE. Mancano ancora la
+  posizione delle camere e dei laser: nel codice ci sono quelle del robot a ruote (camera linea 12 cm davanti al centro).
+  Il cruscotto 3D (`Cingoli_V1/cruscotto/`) mostra la base nuova.
 - **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli
   YOLO NCNN, PCA9685, LiPo 3S 2200 mAh, 3 buck.
 
@@ -68,7 +72,8 @@ posto del BNO055, l'Arduino Nano ESP32.
 ## Da fare
 - Tarature sul robot (`LEGGIMI_CINGOLI.md`): servo dei cingoli, GY-511, cuoppo. Poi la prima scatola nera.
 - Rifare velocità e tempi delle manovre (`Vel`, `VelCrs`, `VelArena`, `VelRuota`, `GRADI_S_PER_VEL`, tempi della presa).
-- Misure del robot: larghezza, lunghezza, posizione delle camere e dei laser (nel codice ci sono quelle del robot a ruote).
+- Misure del robot: posizione delle camere e dei laser (nel codice ci sono quelle del robot a ruote); STL del cuoppo e
+  del piano superiore.
 - Simulatore coi cingoli (slittamento in curva) e col cuoppo.
 - Modelli YOLO nel repository.
 - Watchdog sulla Nano ESP32.

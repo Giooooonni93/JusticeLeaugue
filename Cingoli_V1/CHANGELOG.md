@@ -50,6 +50,8 @@ al posto del BNO055. L'Arduino è il nuovo **Nano ESP32**. NON È ANCORA STATO P
   `SvuotaPinza`, ...) fanno la cosa corrispondente col cuoppo: il resto dell'arena è quello del robot a ruote.
 - **FIX 166 – Scatola nera del robot coi cingoli.** File `run_..._CingoliV1.jsonl`; in ogni campione il laser del
   cuoppo (`cuo`) e lo stato della bussola (`gy`: bussola grezza, disturbo in %, se sta correggendo, bloccato).
+- **Cruscotto 3D:** mostra la base del robot coi cingoli (`Meccanica_STL/Base_Cingolo_2027.stl`, 19,4 x 15,1 cm) al
+  posto del robot a ruote. `ROBOT_LARGHEZZA_CM` = 15,1.
 - **FIX 167 – Programmi di taratura.** `TaraCingoli.py` (zona morta, verso, velocità massima, fermo senza segnale,
   dritto, gradi al secondo, cm al secondo), `TaraGY511.py` (assi, bussola coi motori accesi o a mano, zero
   dell'assetto, verifica in diretta), `TaraCuoppo.py` (angoli e soglie del laser).

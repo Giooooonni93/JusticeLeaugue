@@ -7,6 +7,7 @@ Versione attuale: **Cingoli V1** (FIX 167), da provare sul robot dopo le taratur
 ## Cosa c'è qui
 - `Cingoli_V1/`: il programma del robot (Raspberry Pi 5). Si parte da `LEGGIMI_CINGOLI.md` (primo avvio e tarature).
 - `Arduino/InoSensorCingoli/`: lo sketch dell'Arduino Nano ESP32 (4 laser, GY-511, switch).
+- `Meccanica_STL/`: i pezzi stampati in 3D (la base del robot coi cingoli).
 - `Strumenti/`: il controllo automatico delle versioni e l'analisi delle scatole nere.
 - `CLAUDE.md`: com'è fatto il robot e le regole di lavoro (lo legge anche Claude Code a ogni sessione).
 - `RIASSUNTO_ROBOT_A_RUOTE.md`: cosa abbiamo imparato col robot a ruote (repository `Giooooonni93/Robocassano27`).
