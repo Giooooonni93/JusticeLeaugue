@@ -128,4 +128,7 @@ posto del BNO055, l'Arduino Nano ESP32.
   codice), il robot è ancora da montare.
 - Collegamenti da confermare (vedi il vecchio programma del cingolato) e riserve da correggere: verso dei cingoli,
   angoli del cuoppo, velocità.
+- **Protezione di `main`** (richiesta del prof il 10/12): la regola va attivata dal prof su GitHub (Settings -> Rules ->
+  Rulesets -> New ruleset -> Import a ruleset -> `.github/ruleset_proteggi_main.json`, uguale a "Proteggi main" di
+  Robocassano27). Claude non può crearla (l'API delle regole è bloccata in scrittura). Già nei file: `.github/CODEOWNERS`, modelli delle issue.
 - Scheda audio: verificare sul Raspberry Pi 5 `dtoverlay=wm8960-soundcard` e il mixer (`LEGGIMI_CINGOLI.md`, 3bis).
