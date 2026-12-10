@@ -23,7 +23,7 @@ posto del BNO055, l'Arduino Nano ESP32.
   0x40, canale 4). Scende sulla pallina, gli elastici la bloccano, risale; per scaricare **si gira all'indietro**.
   Dentro c'è un **laser** (quarto VL53L1X) che dice se la pallina c'è. La pallina esce **dietro**, dall'apertura in alto
   sul retro della base (confermato dal prof il 09/12): `SCARICO_DI_SCHIENA = True`. Da chiarire: una pallina alla volta?
-- **Orientamento: GY-511 (LSM303DLHC)**, non ci sono altri BNO055. Ha **accelerometro + magnetometro, NON il giroscopio**:
+- **Orientamento (V1-V4): GY-511 (LSM303DLHC)**. DAL 10/12: si monta un **BNO055** (WCMCU-055), vedi "Da fare". Ha **accelerometro + magnetometro, NON il giroscopio**:
   - beccheggio e rollio dall'accelerometro (filtrati: ballano quando il robot accelera o sbatte);
   - la rotta dalla bussola, tarata col robot montato (`TaraGY511.py`) e **fusa con i comandi dei motori** (FIX 163): i
     motori fanno da "giroscopio", la bussola corregge piano solo quando è credibile. Le rotazioni precise (svolte al
@@ -111,8 +111,11 @@ posto del BNO055, l'Arduino Nano ESP32.
 - Simulatore: misure vere (velocità, slittamento, posizione del cuoppo e delle camere) quando il robot è montato.
 - Modelli YOLO nel repository.
 - Watchdog sulla Nano ESP32.
-- Giroscopio: BNO055 (WCMCU-055, in IMUPLUS, col quarzo) o MPU-6050: lo decide il prof. Nel simulatore il BNO055 in
-  IMUPLUS è il migliore (girate ±0,6°, rotta ±1,5-2,6°).
+- **Giroscopio: DECISO il 10/12 dal prof, si monta il BNO055** (scheda WCMCU-055, col quarzo da 32 kHz: rifare le
+  saldature, indirizzo 0x28 o 0x29 da controllare con una scansione I2C). Da usare in modo **IMUPLUS** (giroscopio +
+  accelerometro, SENZA bussola: niente salti magnetici) con `setExtCrystalUse(true)`. Nel simulatore è il migliore
+  (girate ±0,6°, rotta ±1,5-2,6°). Il GY-511 resta come riserva, non per la rotta. Da fare: versione nuova (sketch +
+  codice), il robot è ancora da montare.
 - Collegamenti da confermare (vedi il vecchio programma del cingolato) e riserve da correggere: verso dei cingoli,
   angoli del cuoppo, velocità.
 - Scheda audio: verificare sul Raspberry Pi 5 `dtoverlay=wm8960-soundcard` e il mixer (`LEGGIMI_CINGOLI.md`, 3bis).
