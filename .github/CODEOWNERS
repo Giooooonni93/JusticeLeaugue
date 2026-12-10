@@ -1,0 +1,3 @@
+# CODEOWNERS: chi deve approvare le pull request (revisione del codice, come nelle aziende).
+# Il codice del robot coi cingoli, il simulatore, lo sketch dell'Arduino e le regole della squadra li approva il prof.
+* @Giooooonni93
