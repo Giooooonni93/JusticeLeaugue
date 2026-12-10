@@ -44,7 +44,7 @@ posto del BNO055, l'Arduino Nano ESP32.
 - **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli
   YOLO NCNN, PCA9685, LiPo 3S 2200 mAh, 3 buck.
 
-## Il codice (ultima versione: **Cingoli V4**, ultimo FIX: **171**)
+## Il codice (ultima versione: **Cingoli V5**, ultimo FIX: **178**)
 - `Cingoli_V1/` parte da **ClaudeRob V65** (robot a ruote, pull request #77 di Robocassano27): stessi nomi dei file
   (`RwdFoto.py`, `ViennaClsRobot.py`, `ViennaDataConf.py`, ...), così scatola nera, cabina e moviola restano uguali.
   I FIX 1-159 sono del robot a ruote; quelli del robot coi cingoli partono dal **FIX 160**.
@@ -65,6 +65,12 @@ posto del BNO055, l'Arduino Nano ESP32.
   MAC); parole semplici una per riga; attesa della parola alla partenza (`SQUADRA_ASPETTA_PARTENZA`) e parole mandate
   dagli eventi (`SQUADRA_EVENTI`); interruttore `SQUADRA` (spento nelle gare normali); `ProvaSquadra.py`;
   `SQUADRA_LEGGIMI.md` con il kit in inglese per l'altra squadra. Nel simulatore identica alla V3 con `SQUADRA = False`.
+- **Cingoli V5** (FIX 172-178): dal robot a ruote V68-V70 (stessi numeri dei FIX: 172 avvio senza Arduino, 173 laser
+  mai a zero nelle decisioni, 174 rotta dopo un riavvio, 175 BIOS e `impostazioni.json`, 176 LEGO SPIKE, 177 squadra dal
+  BIOS) + **FIX 178 BNO055** in IMUPLUS: sketch `Arduino/InoSensorCingoli_V2` (riga di 16 valori: 4 laser, BNO055,
+  GY-511 di riserva, switch, riavvii), rotta dal BNO055, se manca dal GY-511, se mancano tutti e due dai motori, sempre
+  continua; `ROTTA_DA`; `Arduino/ProvaBNO055` per la scheda al banco. BIOS in `Raspberry/` (cartelle `Cingoli_V<n>`).
+  **I numeri dei FIX sono comuni ai due robot** (il prossimo libero: 179, controllare anche Robocassano27).
 - **Prove fatte per la V1:** al banco con hardware finto (calcoli del GY-511 inclinato, cingoli, rotta fusa, cuoppo, riga
   vecchia del BNO055); simulatore V32 di Robocassano27 con `CINGOLI = False` e `CUOPPO = False`: gara identica alla V65
   campione per campione. Il simulatore non ha ancora cingoli e cuoppo. **Non ancora provata sul robot.**
@@ -72,7 +78,7 @@ posto del BNO055, l'Arduino Nano ESP32.
   `.github/workflows/controllo.yml`: regole + 4 gare nel simulatore contro la versione prima),
   `Strumenti/analizza_scatola_nera.py`.
 
-## Il simulatore (`Simulatore_Cingoli_V1/`, dal simulatore V32 del robot a ruote)
+## Il simulatore (`Simulatore_Cingoli_V2/`, con il BNO055; la V1 ha solo il GY-511)
 - `python esegui.py "../Cingoli_V2" prova 480 scuola_nuova` (anche `arena`, `rcj2026`); guida in `LEGGIMI.md`.
 - Robot coi cingoli (`CINGOLI` in `mondo.py`, valori STIMATI): 2 servo digitali con fermi diversi, cingoli che strisciano
   in curva (slittamento variabile, attrito che blocca le sterzate piccole), misure dall'STL, laser a 4 cm che vedono le
@@ -81,6 +87,10 @@ posto del BNO055, l'Arduino Nano ESP32.
 - Statistica `errore_rotta`: rotta del robot contro rotta vera. In arena 12 gradi di media con qualsiasi K: la bussola
   disturbata a lungo non si corregge. Se le scatole nere lo confermano: giroscopio (MPU-6050).
 - Con `{"robot": "ruote"}` torna il robot a ruote. Quando il robot è montato: correggere `CINGOLI` con le misure vere.
+- V2 (10/12): `"sensore_rotta": "bno055"` (default) o `"gy511"`; `bno_bias` / `bno_deriva` (deriva del giroscopio), la
+  statistica conta le rotazioni (`errore_rotta`, `errore_rotta_nel_tempo`). 10 gare: con poca deriva il BNO055 è molto
+  meglio del GY-511 (rotta 1,5-2 gradi contro 6, più palline); con tanta deriva (4 gradi al minuto) peggio. La deriva
+  vera si misura con `ProvaBNO055` (prova B): se è alta, correzione lenta con la bussola (versione dopo).
 
 ## Il vecchio programma del cingolato (`Storia/Codice_cingolato_2026/`, ricevuto il 09/12)
 - Solo riferimento; analisi in `ANALISI.md`. Dice collegamenti DIVERSI dalla V3: una sola PCA9685 0x40, cuoppo sul

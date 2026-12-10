@@ -1,6 +1,6 @@
-# Gli interruttori del robot (Cingoli_V4)
+# Gli interruttori del robot (Cingoli_V5)
 
-Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.py`, 78 in tutto, divisi per argomento. Elenco creato da `Strumenti/elenco_interruttori.py Cingoli_V4 INTERRUTTORI.md` (rifatelo a ogni versione nuova).
+Tutti i `True` / `False` che si possono cambiare in `Cingoli_V5/ViennaDataConf.py`, 83 in tutto, divisi per argomento. Elenco creato da `Strumenti/elenco_interruttori.py Cingoli_V5 INTERRUTTORI.md` (rifatelo a ogni versione nuova).
 
 **Come si usano:** si apre `ViennaDataConf.py`, si cerca il nome (Notepad++: Cerca), si cambia `True` in `False` o il contrario, si salva e si riavvia il programma. Ogni idea nuova ha il suo interruttore: se in gara va peggio, si spegne in 10 secondi senza fare una versione nuova. Il numero di riga può cambiare da una versione all'altra; il nome no.
 
@@ -10,27 +10,28 @@ Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.p
 
 | Interruttore | Ora | Cosa fa | FIX |
 |---|---|---|---|
-| `CINGOLI` (riga 586) | ✅ True | False = 4 ruote come il robot a ruote (solo per il simulatore V32) ⚠️ **sul robot coi cingoli sempre True (False solo per il vecchio simulatore)** | 160 |
-| `CINGOLI_FERMO_SENZA_SEGNALE` (riga 598) | ⬜ False | True = per fermare un cingolo si TOGLIE il segnale invece di mandare il "fermo". Solo se TaraCingoli.py (prova "s") ha visto che senza segnale il servo si ferma davvero: alcuni servo digitali senza segnale continuano a girare! ⚠️ **True solo se TaraCingoli.py (prova s) ha visto che i servo si fermano senza segnale** | 160 |
-| `GY511` (riga 606) | ✅ True | True = l'Arduino manda la riga lunga del GY-511 (sketch InoSensorCingoli); con la riga corta di 10 valori (BNO055, simulatore) si usa quella | 162 |
-| `ROTTA_FUSA` (riga 618) | ✅ True | False = rotta della sola bussola (salti e disturbi compresi) | 163 |
-| `CUOPPO` (riga 630) | ✅ True | True = cuoppo al posto della pinza ⚠️ **sul robot coi cingoli sempre True** | 164 |
-| `CUOPPO_LASER` (riga 638) | ✅ True | True = la pallina presa si controlla col laser nel cuoppo; False = con lo switch 1 come il robot a ruote | 164 |
-| `SCARICO_DI_SCHIENA` (riga 649) | ✅ True | True = la pallina esce DIETRO il robot, dall'apertura sul retro (confermato 09/12): davanti al triangolo il robot si gira e ci arriva in retromarcia. False = esce davanti | 165 |
-| `PRESA_COL_LASER` (riga 656) | ✅ True | True = avvicinamento alla pallina col laser anteriore; False = a tempo (V1) | 168 |
+| `CINGOLI` (riga 592) | ✅ True | False = 4 ruote come il robot a ruote (solo per il simulatore V32) ⚠️ **sul robot coi cingoli sempre True (False solo per il vecchio simulatore)** | 160 |
+| `CINGOLI_FERMO_SENZA_SEGNALE` (riga 604) | ⬜ False | True = per fermare un cingolo si TOGLIE il segnale invece di mandare il "fermo". Solo se TaraCingoli.py (prova "s") ha visto che senza segnale il servo si ferma davvero: alcuni servo digitali senza segnale continuano a girare! ⚠️ **True solo se TaraCingoli.py (prova s) ha visto che i servo si fermano senza segnale** | 160 |
+| `GY511` (riga 612) | ✅ True | True = l'Arduino manda la riga lunga del GY-511 (sketch InoSensorCingoli); con la riga corta di 10 valori (BNO055, simulatore) si usa quella | 162 |
+| `ROTTA_FUSA` (riga 624) | ✅ True | False = rotta della sola bussola (salti e disturbi compresi) | 163 |
+| `CUOPPO` (riga 636) | ✅ True | True = cuoppo al posto della pinza ⚠️ **sul robot coi cingoli sempre True** | 164 |
+| `CUOPPO_LASER` (riga 644) | ✅ True | True = la pallina presa si controlla col laser nel cuoppo; False = con lo switch 1 come il robot a ruote | 164 |
+| `SCARICO_DI_SCHIENA` (riga 655) | ✅ True | True = la pallina esce DIETRO il robot, dall'apertura sul retro (confermato 09/12): davanti al triangolo il robot si gira e ci arriva in retromarcia. False = esce davanti | 165 |
+| `PRESA_COL_LASER` (riga 662) | ✅ True | True = avvicinamento alla pallina col laser anteriore; False = a tempo (V1) | 168 |
 
 ## Prove a squadre (SuperTeam)
 
 | Interruttore | Ora | Cosa fa | FIX |
 |---|---|---|---|
-| `SQUADRA` (riga 673) | ⬜ False | True SOLO nelle prove a squadre (apre porte Wi-Fi e Bluetooth) ⚠️ **True SOLO nelle prove a squadre; nelle gare normali False** | 171 |
-| `SQUADRA_PARTI_DOPO_MAX` (riga 690) | ✅ True | passato il tempo massimo senza parola: True = parte lo stesso | 171 |
+| `SQUADRA` (riga 679) | ⬜ False | True SOLO nelle prove a squadre (apre porte Wi-Fi e Bluetooth) ⚠️ **True SOLO nelle prove a squadre; nelle gare normali False** | 171 |
+| `SQUADRA_SPIKE_AVVIA` (riga 693) | ✅ True | collegati allo SPIKE, fai partire il programma caricato sull'hub (spike_compagno.py) | 176 |
+| `SQUADRA_PARTI_DOPO_MAX` (riga 699) | ✅ True | passato il tempo massimo senza parola: True = parte lo stesso | 171 |
 
 ## Suoni
 
 | Interruttore | Ora | Cosa fa | FIX |
 |---|---|---|---|
-| `SUONI` (riga 663) | ✅ True | False = robot muto | 170 |
+| `SUONI` (riga 669) | ✅ True | False = robot muto | 170 |
 
 ## Ostacolo
 
@@ -38,8 +39,8 @@ Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.p
 |---|---|---|---|
 | `OST_RAMPA_VERIFICA` (riga 263) | ✅ True | muso che si alza davanti a qualcosa: rampa solo se sale davvero | 142 |
 | `ARGENTO_OGGETTO` (riga 334) | ✅ True | "argento" con un oggetto colorato vicino davanti = è l'ostacolo, non l'ingresso | 147 |
-| `OST_BORDO` (riga 501) | ✅ True | sul primo lato, se la camera linea vede il BORDO DELLA PISTA torna indietro e aggira l'ostacolo dall'altro lato | 148 |
-| `OST_SEGUI_CONTORNO` (riga 556) | ⬜ False | True = aggira l'ostacolo seguendone il contorno col laser laterale (DA PROVARE sul robot: nel simulatore risultati misti); False = rettangolo della V64 ⚠️ **da provare sul robot prima di metterlo True in gara** | 157 |
+| `OST_BORDO` (riga 507) | ✅ True | sul primo lato, se la camera linea vede il BORDO DELLA PISTA torna indietro e aggira l'ostacolo dall'altro lato | 148 |
+| `OST_SEGUI_CONTORNO` (riga 562) | ⬜ False | True = aggira l'ostacolo seguendone il contorno col laser laterale (DA PROVARE sul robot: nel simulatore risultati misti); False = rettangolo della V64 ⚠️ **da provare sul robot prima di metterlo True in gara** | 157 |
 
 ## Rampe, altalena, robot sul muso
 
@@ -64,11 +65,11 @@ Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.p
 | `OSCILLA_CONTROLLO` (riga 254) | ✅ True | destra-sinistra senza fine nel seguilinea | 141 |
 | `CONTROLLO_VERDE` (riga 292) | ✅ True | False = decide solo YOLO, come prima | - |
 | `DIETRO_CONFERMA` (riga 316) | ✅ True | DIETROFRONT SOLO SE SICURO: i colori devono dire "doppio verde" e da fermo deve riconfermarlo | 79 |
-| `GAP_SEGUI_FINO_AL_VUOTO` (riga 512) | ✅ True | True = segue il nastro fino al vuoto e poi lo attraversa (AttraversaVuoto) False = si ferma appena YOLO vede "Di" (AttraversaInterruzione, V23) | 62 |
-| `GAP_SEGUI_FILTRO_RIGHE` (riga 514) | ✅ True | alla fine del nastro ignora le righe sottili (fessure, scotch) e limita le rotazioni | 116 |
-| `RECUPERO_SICURO` (riga 524) | ✅ True | False = vecchia ricerca (gira 25° e 50° e poi va avanti) | - |
-| `INCROCI_DRITTI` (riga 530) | ✅ True | False = come prima (il PID segue il baricentro del nero) | - |
-| `GAP_ARGENTO_CONTROLLO` (riga 551) | ✅ True | a fine nastro riguardo da fermo; se vedo l'argento è l'ingresso | 156 |
+| `GAP_SEGUI_FINO_AL_VUOTO` (riga 518) | ✅ True | True = segue il nastro fino al vuoto e poi lo attraversa (AttraversaVuoto) False = si ferma appena YOLO vede "Di" (AttraversaInterruzione, V23) | 62 |
+| `GAP_SEGUI_FILTRO_RIGHE` (riga 520) | ✅ True | alla fine del nastro ignora le righe sottili (fessure, scotch) e limita le rotazioni | 116 |
+| `RECUPERO_SICURO` (riga 530) | ✅ True | False = vecchia ricerca (gira 25° e 50° e poi va avanti) | - |
+| `INCROCI_DRITTI` (riga 536) | ✅ True | False = come prima (il PID segue il baricentro del nero) | - |
+| `GAP_ARGENTO_CONTROLLO` (riga 557) | ✅ True | a fine nastro riguardo da fermo; se vedo l'argento è l'ingresso | 156 |
 
 ## Uscita dall'arena e arrivo
 
@@ -78,11 +79,11 @@ Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.p
 | `ARRIVO_SULLA_ROSSA` (riga 203) | ✅ True | alla linea rossa ci va SOPRA, fermo ARRIVO_FERMO_S, poi la festa | 127 |
 | `ARENA_RIENTRO_USCITA` (riga 250) | ✅ True | LoP mentre cercava l'uscita: rientrato cerca subito l'uscita (niente palline) | 139 |
 | `FESTA` (riga 430) | ✅ True | Festeggiamento all'arrivo sulla linea rossa | 32 |
-| `USCITA_DISCESA_FUORI` (riga 495) | ✅ True | uscendo dall'arena, muso giù (discesa) o laser davanti che si allunga = sono fuori, niente "non avanzo" | 150 |
-| `USCITA_CORTA` (riga 542) | ✅ True | uscendo, fermo appena la striscia nera è passata e vedo la linea | 153 |
-| `USCITA_CAMERA_ESCI_BENE` (riga 546) | ✅ True | dalla ricerca con la camera si esce guardando il pavimento | 154 |
-| `USCITA_GUARDA_PRIMA` (riga 547) | ✅ True | prima del giro dei muri, giro sul posto e cerco l'uscita con la camera | 155 |
-| `USCITA_IMMAGINE_FERMA` (riga 570) | ✅ True | passando la porta d'uscita, immagine della camera linea ferma = incastrato | 159 |
+| `USCITA_DISCESA_FUORI` (riga 501) | ✅ True | uscendo dall'arena, muso giù (discesa) o laser davanti che si allunga = sono fuori, niente "non avanzo" | 150 |
+| `USCITA_CORTA` (riga 548) | ✅ True | uscendo, fermo appena la striscia nera è passata e vedo la linea | 153 |
+| `USCITA_CAMERA_ESCI_BENE` (riga 552) | ✅ True | dalla ricerca con la camera si esce guardando il pavimento | 154 |
+| `USCITA_GUARDA_PRIMA` (riga 553) | ✅ True | prima del giro dei muri, giro sul posto e cerco l'uscita con la camera | 155 |
+| `USCITA_IMMAGINE_FERMA` (riga 576) | ✅ True | passando la porta d'uscita, immagine della camera linea ferma = incastrato | 159 |
 
 ## Arena: ingresso, palline, triangoli, muri
 
@@ -100,7 +101,7 @@ Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.p
 | `PALLINA_BORDO_RIPROVA` (riga 278) | ✅ True | pallina tagliata dal bordo dell'immagine -> mi giro e la riguardo prima di prenderla | 119 |
 | `CAM_ARENA_AUTOESPOSIZIONE` (riga 416) | ✅ True | camera arena con l'esposizione automatica (False = esposizione fissa) | - |
 | `CAM_ARENA_BLOCCA_ESPOSIZIONE` (riga 417) | ✅ True | all'avvio e all'ingresso nell'arena la camera arena misura la luce e poi BLOCCA esposizione e guadagno (se c'è abbastanza luce): le palline si vedono sempre uguali | - |
-| `CAM_ARENA_TEMPO_MAX` (riga 573) | ✅ True | ogni foto della camera arena aspetta al massimo CAM_ARENA_TIMEOUT_S | 158 |
+| `CAM_ARENA_TEMPO_MAX` (riga 579) | ✅ True | ogni foto della camera arena aspetta al massimo CAM_ARENA_TIMEOUT_S | 158 |
 
 ## Camere e luce
 
@@ -121,7 +122,10 @@ Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.p
 |---|---|---|---|
 | `BUSSOLA_STIMATA` (riga 477) | ✅ True | False = come prima (rotta 0 se il giroscopio non risponde) | - |
 | `ARDUINO_RICONNETTI` (riga 488) | ✅ True | errore di sistema ("Input/output error") o 3 errori in 2 s = Arduino staccato: dati a zero (motori fermi) e porta riaperta | 151 |
-| `BUSSOLA_TOGLI_SALTI` (riga 491) | ✅ True | i salti impossibili della rotta del BNO055 (26/11: +52 gradi in un pacchetto) si tolgono e la rotta continua da dove era | 149 |
+| `ARDUINO_AVVIO_SENZA_ATTESA` (riga 491) | ✅ True | se all'avvio la porta dell'Arduino non c'è (Nano ESP32 alimentata dallo switch), il programma e la cabina partono lo stesso e l'Arduino si cerca in sottofondo | 172 |
+| `LASER_ASPETTA_ARDUINO` (riga 493) | ✅ True | con l'Arduino zitto o appena ripartito, LaserVeri aspetta dati veri | 173 |
+| `ARDUINO_RIALLINEA_ROTTA` (riga 496) | ✅ True | dopo una riconnessione la rotta riparte dall'ultima conosciuta | 174 |
+| `BUSSOLA_TOGLI_SALTI` (riga 497) | ✅ True | i salti impossibili della rotta del BNO055 (26/11: +52 gradi in un pacchetto) si tolgono e la rotta continua da dove era | 149 |
 
 ## Gara, switch e LoP
 
@@ -130,7 +134,7 @@ Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.p
 | `SWITCH_CONFERMA` (riga 191) | ✅ True | si passa all'arena solo se il robot è entrato; uno switch "spento" per un attimo non ferma il seguilinea | 117 |
 | `LOP_TIENE_LA_GARA` (riga 209) | ✅ True | dopo una LoP (switch spento meno di CRONO_NUOVA_GARA_S) arena e palline restano come erano | 128 |
 | `UN_SOLO_PROGRAMMA` (riga 394) | ✅ True | un secondo programma del robot non parte se uno sta già girando | 110 |
-| `AZZERA_CONTATORI_A_OGNI_AVVIO` (riga 539) | ✅ True | True  = a ogni nuova accensione dello switch si azzerano palline salvate e posizioni. False = i contatori restano (utile se dopo un "lack of progress" in arena il robot deve ricordarsi quante palline ha già portato). | - |
+| `AZZERA_CONTATORI_A_OGNI_AVVIO` (riga 545) | ✅ True | True  = a ogni nuova accensione dello switch si azzerano palline salvate e posizioni. False = i contatori restano (utile se dopo un "lack of progress" in arena il robot deve ricordarsi quante palline ha già portato). | - |
 
 ## Scatola nera, cabina, laboratorio
 
@@ -143,4 +147,10 @@ Tutti i `True` / `False` che si possono cambiare in `Cingoli_V4/ViennaDataConf.p
 | `CRUSCOTTO` (riga 403) | ✅ True | SOLO LABORATORIO: pagina web 3D su http://<ip-del-robot>:8000 IN GARA: CRUSCOTTO = False e WiFi spento (regolamento RCJ Rescue 3.2.4) ⚠️ **solo in laboratorio (in gara niente comunicazioni)** | - |
 | `DEBUG` (riga 421) | ⬜ False | True = stampa a ogni ciclo (utile in laboratorio, lento in gara) ⚠️ **in gara deve restare False (stampa a ogni ciclo: il robot rallenta)** | - |
 | `SALVA_FOTO` (riga 423) | ✅ True | True = salva le foto del percorso (le scrive un thread separato: il robot non rallenta) | - |
+
+## Altro
+
+| Interruttore | Ora | Cosa fa | FIX |
+|---|---|---|---|
+| `BIOS_IMPOSTAZIONI` (riga 721) | ✅ True | False = impostazioni.json si ignora (non si cambia dal BIOS) | 175 |
 
