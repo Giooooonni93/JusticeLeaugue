@@ -13,6 +13,8 @@
 #        python3 ~/bios.py --subito      (niente conto alla rovescia: va diretto al menu)
 #        python3 ~/bios.py --secondi 10  (conto alla rovescia di 10 s)
 #  Tasti: frecce, Invio, Esc (indietro), numeri del menu, F10 o S (salva), Q (esci al terminale).
+#  (1.2, 11/12) Mentre gira il programma del robot, F2 (o Ctrl+B, 1.5) lo ferma come Ctrl+C (motori fermi, scatola nera chiusa) e torna
+#  al BIOS. Il programma gira in un terminale "di mezzo" (pty): il BIOS passa tutto lo schermo e tutti i tasti, tranne F2.
 #  Serve un terminale di almeno 80 x 24 (la cabina usa 120 x 40) in UTF-8.
 # =====================================================================================================================
 import curses
@@ -26,7 +28,8 @@ import time
 import hashlib
 import textwrap
 
-VERSIONE_BIOS = "1.1"   # 1.1 (V70): pagina SuperTeam
+VERSIONE_BIOS = "1.6"   # 1.1 (V70): SuperTeam; 1.2 (11/12): F2; 1.3: finestra grande; 1.4: UTF-8; 1.5: anche Ctrl+B;
+                        # 1.6 (14/12): spiegazioni semplici degli interruttori (interruttori_spiegati.json)
 CASA = os.environ.get("CASA_ROBOT", "/home/pi" if os.path.isdir("/home/pi") else os.path.expanduser("~"))
 CARTELLA_SCATOLE = os.path.join(CASA, "OneDrive", "ScatolaNera")
 MODELLI = ["best_ncnn_model_Cross3", "best_ncnn_model_PalCol3", "best_ncnn_model_TrianFull3", "best_ncnn_model_Exit3"]
@@ -37,14 +40,17 @@ GRUPPI = [
     ("Cingoli, cuoppo, giroscopio", ("CINGOLI", "GY511", "ROTTA_FUSA", "CUOPPO", "SCARICO_", "PRESA_")),   # robot coi cingoli
     ("Suoni", ("SUONI",)),                                                                                    # robot coi cingoli
     ("Ostacolo", ("OST_",)),
-    ("Linea, verdi, incroci", ("VERDE_", "CONTROLLO_VERDE", "DIETRO_", "INCROCI_", "RECUPERO_", "GAP_", "OSCILLA_")),
+    ("Linea, verdi, incroci", ("VERDE_", "CONTROLLO_VERDE", "DIETRO_", "INCROCI_", "RECUPERO_", "GAP_", "OSCILLA_",
+                               "CURVA_")),
     ("Salite, altalena, muso", ("FINE_SALITA", "ALTALENA", "IMPENNATA", "ROLLIO")),
-    ("Arena e palline", ("ARENA_", "RICERCA_", "PALLINA_", "LOP_", "ARGENTO_", "AZZERA_")),
+    ("Ingresso dell'arena", ("INGRESSO_", "ARGENTO_", "GAP_ARGENTO")),
+    ("Arena e palline", ("ARENA_", "RICERCA_", "PALLINA_", "LOP_", "AZZERA_", "SCARICO_")),
     ("Uscita dall'arena", ("USCITA_", "PARETE_")),
     ("Arrivo", ("ARRIVO_", "FERMO_DOPO", "FESTA")),
     ("Arduino e sensori", ("ARDUINO_", "LASER_", "BUSSOLA_", "SWITCH_")),
     ("Camere e luce", ("CAM_", "BLOCCA_ESPOSIZIONE", "LUCE_", "SALVA_FOTO")),
     ("Cabina e scatola nera", ("PANNELLO", "FINESTRE_", "CABINA_", "SCATOLA_", "CRUSCOTTO", "DEBUG", "UN_SOLO")),
+    ("SuperTeam", ("SQUADRA",)),
 ]
 ESCLUSI = {"BIOS_IMPOSTAZIONI"}
 
@@ -121,10 +127,58 @@ def legge_dalla_v69(nome):
 #  Gli interruttori di una versione (si LEGGE il file, non lo si esegue)
 # ---------------------------------------------------------------------------------------------------------------------
 def gruppo_di(nome):
+    """(1.6) Vince l'inizio piu' lungo: GAP_ARGENTO_CONTROLLO va nell'ingresso, GAP_SEGUI_... nella linea."""
+    migliore, lung = "Altro", 0
     for titolo, inizi in GRUPPI:
-        if nome.startswith(inizi):
-            return titolo
-    return "Altro"
+        for inizio in inizi:
+            if nome.startswith(inizio) and len(inizio) > lung:
+                migliore, lung = titolo, len(inizio)
+    return migliore
+
+
+def leggi_spiegazioni():
+    """(1.6) Spiegazioni semplici, scritte per la squadra, in interruttori_spiegati.json (accanto a bios.py o in CASA).
+    Una voce per interruttore: cosa, acceso, spento, spegni_se, consiglio. Se il file o la voce mancano: il commento del
+    codice, come prima. Il file non e' codice del robot: si corregge senza fare una versione nuova."""
+    for cartella in (os.path.dirname(os.path.abspath(__file__)), CASA):
+        try:
+            with open(os.path.join(cartella, "interruttori_spiegati.json"), encoding="utf-8") as f:
+                dati = json.load(f)
+            if isinstance(dati, dict):
+                return {k: v for k, v in dati.items() if isinstance(v, dict)}
+        except (OSError, ValueError):
+            continue
+    return {}
+
+
+def aiuto_interruttore(S, v, y, x, larg, y_max):
+    """(1.6) Scrive la spiegazione di un interruttore nel riquadro AIUTO; restituisce la riga dopo l'ultima scritta."""
+    sp = v.get("semplice") or {}
+    if not sp.get("cosa"):
+        for r in a_capo(v["descr"], larg)[:max(0, y_max - y - 4)]:
+            S.scrivi(y, x, r)
+            y += 1
+        return y
+    pezzi = [("", sp.get("cosa", ""), "fondo"),
+             ("ACCESO = ", sp.get("acceso", ""), "verde"),
+             ("SPENTO = ", sp.get("spento", ""), "rosso"),
+             ("Cambialo se: ", sp.get("spegni_se", ""), "ciano"),
+             ("Consiglio: ", sp.get("consiglio", ""), "giallo")]
+    for etichetta, testo, stile in pezzi:
+        if not testo:
+            continue
+        righe = a_capo(etichetta + testo, larg)
+        for n, r in enumerate(righe):
+            if y >= y_max - 4:
+                return y
+            if n == 0 and etichetta:
+                S.scrivi(y, x, etichetta, stile)
+                S.scrivi(y, x + len(etichetta), r[len(etichetta):])
+            else:
+                S.scrivi(y, x, r)
+            y += 1
+        y += 1
+    return y - 1
 
 
 def leggi_interruttori(nome):
@@ -136,6 +190,7 @@ def leggi_interruttori(nome):
     except OSError:
         return []
     elenco = []
+    spiegate = leggi_spiegazioni()
     for i, riga in enumerate(righe):
         m = RE_BOOL.match(riga)
         if not m or m.group(1) in ESCLUSI:
@@ -157,7 +212,7 @@ def leggi_interruttori(nome):
         testo = re.sub(r"^interruttore\s*:\s*", "", testo, flags=re.I).strip()
         elenco.append({"nome": m.group(1), "codice": m.group(2) == "True", "fix": fix.group(1).strip() if fix else "",
                        "descr": testo or "(nessuna spiegazione nel codice)", "gruppo": gruppo_di(m.group(1)),
-                       "riga": i + 1})
+                       "riga": i + 1, "semplice": spiegate.get(m.group(1), {})})
     ordine = [g for g, _ in GRUPPI] + ["Altro"]
     elenco.sort(key=lambda x: (ordine.index(x["gruppo"]), x["riga"]))
     return elenco
@@ -575,6 +630,9 @@ def menu_principale(S, stato):
             S.scrivi(y, sx + 4, f"{k:17s}: ", "fondo")
             S.scrivi(y, sx + 23, v, "giallo" if k in ("Versione scelta", "Versione di gara") else "fondo")
             y += 1
+        if H < 38 or W < 100:                            # (1.3)
+            S.avvisa(f"Finestra {W} x {H}: per la cabina serve almeno 100 x 38. Ingrandiscila (doppio clic sul titolo).",
+                     "rosso")
         if stato.get("messaggio"):
             S.avvisa(stato.pop("messaggio"))
         S.scr.refresh()
@@ -698,9 +756,7 @@ def interruttori(S, stato):
             S.scrivi(y, lista_w + 4, f"FIX {v['fix']}", "ciano")
             y += 1
         y += 1
-        for r in a_capo(v["descr"], dx - 4)[:H - 16]:
-            S.scrivi(y, lista_w + 4, r)
-            y += 1
+        y = aiuto_interruttore(S, v, y, lista_w + 4, dx - 4, H - 12)
         y += 1
         S.scrivi(y, lista_w + 4, f"Nel codice: {'ACCESO' if v['codice'] else 'SPENTO'}", "ciano")
         S.scrivi(y + 1, lista_w + 4, f"Adesso:     {'ACCESO' if valori[v['nome']] else 'SPENTO'}",
@@ -1057,21 +1113,167 @@ def script_avvio():
     return None
 
 
+# (1.2) F2 nei terminali più comuni: xterm/lxterminal/VTE, rxvt e VT220, console di Linux, xterm con modificatori
+TASTI_F2 = (b"\x1bOQ", b"\x1b[12~", b"\x1b[[B", b"\x1b[1;2Q", b"\x1b[1;5Q", b"\x1b[Q",
+            b"\x02")    # (1.5, 13/12) anche Ctrl+B ("B" di BIOS): il prof (VNC dal Mac) premeva F2 e non succedeva niente.
+                         # Sulla tastiera del Mac F2 è la luminosità: il vero F2 arriva solo con fn+F2, e non tutti i
+                         # programmi VNC lo passano. Ctrl+B arriva sempre e il programma del robot non lo usa.
+
+
+def ferma_motori():
+    """Dopo un programma chiuso a forza: spegne le uscite delle due PCA9685 (come Rwd.SpegniPWM), per sicurezza."""
+    try:
+        import smbus2
+        bus = smbus2.SMBus(1)
+        for indirizzo in (0x41, 0x40):
+            try:
+                bus.write_byte_data(indirizzo, 0xFD, 0x10)    # ALL_LED_OFF_H: tutte le uscite spente
+            except OSError:
+                pass
+        bus.close()
+    except Exception:
+        pass
+
+
+def esegui_con_f2(cmd, cwd, env):
+    """Fa girare cmd in un terminale di mezzo (pty): schermo e tasti passano, F2 ferma il programma.
+    Restituisce (codice d'uscita, True se è stato premuto F2)."""
+    import pty
+    import select
+    import signal
+    import termios
+    import tty
+    import fcntl
+    import struct
+    pid, fd = pty.fork()
+    if pid == 0:                                   # figlio: il programma del robot
+        try:
+            if cwd:
+                os.chdir(cwd)
+            os.execvpe(cmd[0], cmd, env)
+        finally:
+            os._exit(127)
+
+    def misura(*_):
+        try:
+            dim = fcntl.ioctl(sys.stdout.fileno(), termios.TIOCGWINSZ, b"\0" * 8)
+            fcntl.ioctl(fd, termios.TIOCSWINSZ, dim)
+            os.killpg(pid, signal.SIGWINCH)
+        except Exception:
+            pass
+    misura()
+    vecchio_winch = signal.signal(signal.SIGWINCH, misura)
+    ingresso = sys.stdin.fileno()
+    vecchio_tty = termios.tcgetattr(ingresso)
+    tty.setraw(ingresso)
+    premuto_f2, codice, fine_f2 = False, None, None
+    try:
+        while True:
+            try:
+                pronti, _, _ = select.select([fd, ingresso], [], [], 0.2)
+            except InterruptedError:
+                continue
+            if fd in pronti:
+                try:
+                    dati = os.read(fd, 65536)
+                except OSError:
+                    dati = b""
+                if not dati:
+                    break                              # il programma è finito
+                os.write(sys.stdout.fileno(), dati)
+            if ingresso in pronti:
+                tasti = os.read(ingresso, 1024)
+                if tasti.startswith(b"\x1b") and len(tasti) > 1:     # (1.5) i tasti speciali che arrivano, per capire F2
+                    try:
+                        with open(os.path.join(CASA, "bios_tasti.log"), "a") as f:
+                            f.write(f"{time.strftime('%d/%m %H:%M:%S')} {tasti!r}\n")
+                    except OSError:
+                        pass
+                if any(f2 in tasti for f2 in TASTI_F2) and not premuto_f2:
+                    premuto_f2, fine_f2 = True, time.time()
+                    os.write(sys.stdout.fileno(), b"\r\n\x1b[0m\x1b[44;97m F2 / Ctrl+B: fermo il programma e torno al BIOS... \x1b[0m\r\n")
+                    try:
+                        os.killpg(pid, signal.SIGINT)      # come Ctrl+C: arresto sicuro del programma (FIX 6)
+                    except ProcessLookupError:
+                        pass
+                elif not premuto_f2:
+                    os.write(fd, tasti)
+            if premuto_f2:                             # non si chiude da solo: prima SIGTERM, poi SIGKILL
+                attesa = time.time() - fine_f2
+                try:
+                    if attesa > 10:
+                        os.killpg(pid, signal.SIGKILL)
+                    elif attesa > 6:
+                        os.killpg(pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+    finally:
+        termios.tcsetattr(ingresso, termios.TCSADRAIN, vecchio_tty)
+        signal.signal(signal.SIGWINCH, vecchio_winch)
+        try:
+            _, stato = os.waitpid(pid, 0)
+            codice = os.waitstatus_to_exitcode(stato)
+        except ChildProcessError:
+            pass
+        os.close(fd)
+    if premuto_f2:
+        ferma_motori()
+    return codice, premuto_f2
+
+
+def finestra_grande(colonne=120, righe=40, minimo=(100, 38)):
+    """(1.3) Chiede al terminale di diventare colonne x righe; se resta più piccolo del minimo della cabina avvisa e
+    aspetta un tasto (con un tempo massimo, così all'accensione si parte lo stesso)."""
+    import shutil
+    if not sys.stdout.isatty():
+        return
+    c, r = shutil.get_terminal_size((0, 0))
+    if c >= minimo[0] and r >= minimo[1]:
+        return
+    sys.stdout.write(f"\033[8;{righe};{colonne}t")   # "ridimensiona la finestra" (xterm, lxterminal/VTE)
+    sys.stdout.flush()
+    time.sleep(0.5)
+    c, r = shutil.get_terminal_size((0, 0))
+    if c >= minimo[0] and r >= minimo[1]:
+        return
+    sys.stdout.write(f"\033[2J\033[H\033[41;97m FINESTRA PICCOLA: {c} x {r}. La cabina vuole almeno {minimo[0]} x {minimo[1]}. "
+                     "\033[0m\n\nIngrandisci la finestra (doppio clic sulla barra del titolo) e premi Invio.\n"
+                     "Fra 15 s parto lo stesso: si vedrà il pannello vecchio (anche dopo, ingrandendo, compare la cabina).\n")
+    sys.stdout.flush()
+    import select
+    fine = time.time() + 15
+    while time.time() < fine:
+        if select.select([sys.stdin], [], [], 0.5)[0]:
+            sys.stdin.readline()
+            break
+        c, r = shutil.get_terminal_size((0, 0))
+        if c >= minimo[0] and r >= minimo[1]:
+            break
+
+
 def lancia(nome):
     """Fa partire il robot con 'nome' (passando da avvia_ultima_versione.sh: modelli, Cingoli_GARA, log).
-    Restituisce il codice d'uscita del programma."""
+    Restituisce (codice d'uscita del programma, True se si è tornati al BIOS con F2)."""
     if programma_in_corso():
         print("Il programma del robot sta già girando: non ne parte un secondo (FIX 110).")
-        return None
+        return None, False
     env = dict(os.environ, CINGOLI_SCELTA=nome, LANG="C.UTF-8", LC_ALL="C.UTF-8")
     script = script_avvio()
-    print(f"\n=== BIOS: parte {nome} ===\n", flush=True)
+    cmd, cwd = (["bash", script], None) if script else (["bash", "./avvia.sh"], os.path.join(CASA, nome))
+    # (1.3, 11/12) la cabina vuole almeno 100 x 38 (con meno la versione mostra il pannello vecchio, foto del prof 11/12:
+    # finestra di circa 34 righe). Si chiede al terminale di diventare 120 x 40 e, se resta piccolo, lo si dice in rosso.
+    finestra_grande()
+    # (1.2) schermo e cronologia puliti: la cabina parte in alto (prima restava sotto le scritte del BIOS);
+    # nel titolo della finestra il promemoria di F2
+    sys.stdout.write(f"\033]0;{nome}  -  F2 o Ctrl+B = torna al BIOS\007\033[0m\033[3J\033[2J\033[H")
+    sys.stdout.write(f"=== BIOS: parte {nome}   (F2 o Ctrl+B = ferma il programma e torna al BIOS) ===\n\n")
+    sys.stdout.flush()
     try:
-        if script:
-            return subprocess.call(["bash", script], env=env)
-        return subprocess.call(["bash", "./avvia.sh"], cwd=os.path.join(CASA, nome), env=env)
+        if sys.stdin.isatty() and sys.stdout.isatty():
+            return esegui_con_f2(cmd, cwd, env)
+        return subprocess.call(cmd, cwd=cwd, env=env), False
     except KeyboardInterrupt:
-        return 130
+        return 130, False
 
 
 def principale(scr, args):
@@ -1107,7 +1309,34 @@ def principale(scr, args):
             return ("esci", None)
 
 
+def terminale_utf8():
+    """(1.4, 11/12) Foto del prof 11/12 (BIOS lanciato a mano in VNC): cabina piena di "â" e disegnata due volte. Il sistema
+    è in it_IT@euro, non UTF-8: lxterminal aperto a mano mostra i caratteri della cabina come lettere strane. Se il
+    terminale non è in UTF-8 e c'è lo schermo, il BIOS si riapre da solo in una finestra nuova 120 x 40 in UTF-8
+    (--no-remote: un lxterminal nuovo, che non riusa quello vecchio con la lingua sbagliata)."""
+    import locale
+    import shutil
+    lingua = " ".join(os.environ.get(v, "") for v in ("LC_ALL", "LC_CTYPE", "LANG")).upper()
+    utf8 = ("UTF-8" in lingua or "UTF8" in lingua) and "utf" in (locale.getpreferredencoding(False) or "").lower()
+    if utf8 or os.environ.get("BIOS_RIAPERTO"):
+        return
+    schermo = os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
+    if schermo and shutil.which("lxterminal"):
+        print("BIOS: questo terminale non e' in UTF-8 (la cabina si vedrebbe piena di lettere strane):")
+        print("      lo riapro in una finestra nuova 120 x 40 in UTF-8. Questa finestra si puo' chiudere.")
+        env = dict(os.environ, LANG="C.UTF-8", LC_ALL="C.UTF-8", BIOS_RIAPERTO="1")
+        subprocess.Popen(["lxterminal", "--no-remote", "--geometry=120x40", "-e",
+                          sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env,
+                         start_new_session=True)
+        sys.exit(0)
+    os.environ.update(LANG="C.UTF-8", LC_ALL="C.UTF-8")
+    print("BIOS: ATTENZIONE, terminale non in UTF-8: se la cabina si vede con lettere strane apri il BIOS cosi':")
+    print("      env LANG=C.UTF-8 LC_ALL=C.UTF-8 lxterminal --no-remote --geometry=120x40 -e python3 ~/bios.py")
+    time.sleep(3)
+
+
 def main():
+    terminale_utf8()                               # (1.4)
     args = {"subito": "--subito" in sys.argv, "secondi": SECONDI_ATTESA}
     if "--secondi" in sys.argv:
         try:
@@ -1136,8 +1365,11 @@ def main():
         if azione != "lancia" or not nome:
             print("BIOS chiuso. Per riaprirlo: python3 ~/bios.py")
             return
-        codice = lancia(nome)
+        codice, con_f2 = lancia(nome)
         args["tornato"] = True
+        if con_f2:
+            args["messaggio"] = f"F2: programma di {nome} fermato (codice {codice}). Sei nel BIOS."
+            continue
         args["messaggio"] = f"Il programma di {nome} si è chiuso (codice {codice}). Sei di nuovo nel BIOS."
         try:
             input("\nIl programma del robot si è chiuso. Premi Invio per tornare al BIOS...")
