@@ -28,8 +28,9 @@ jobs:
         id: quale
         run: |
           BASE="origin/${{ github.base_ref || 'main' }}"
-          V=$(git diff --name-only "$BASE"...HEAD | grep -o '^Cingoli_V[0-9]*/' | sort -t V -k2 -n | uniq | tail -1 | tr -d /)
-          [ -z "$V" ] && V=$(ls -d Cingoli_V[0-9]* | sort -t V -k2 -n | tail -1)
+          # la cartella Cingoli_V<n> (anche V7.1: sort -V) più alta toccata dalla pull request (se nessuna: la più alta)
+          V=$(git diff --name-only "$BASE"...HEAD | grep -o '^Cingoli_V[0-9][0-9.]*/' | tr -d / | sort -u -V | tail -1)
+          [ -z "$V" ] && V=$(ls -d Cingoli_V[0-9]* | sort -V | tail -1)
           echo "versione=$V" >> "$GITHUB_OUTPUT"
           echo "Versione da controllare: $V"
       - uses: actions/setup-python@v5

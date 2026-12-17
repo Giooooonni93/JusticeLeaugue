@@ -15,17 +15,17 @@ os.makedirs(OUT, exist_ok=True)
 CASA = os.path.join(OUT, "casa_finta")
 shutil.rmtree(CASA, ignore_errors=True)
 os.makedirs(os.path.join(CASA, "OneDrive", "ScatolaNera"))
-for v in ("Cingoli_V4", "Cingoli_V5", "Cingoli_V6"):
+for v in ("Cingoli_V5", "Cingoli_V6", "Cingoli_V7"):
     os.makedirs(os.path.join(CASA, v))
     for f in os.listdir(os.path.join(REPO, v)):
         if f.endswith(".py") or f == "avvia.sh":
             shutil.copy(os.path.join(REPO, v, f), os.path.join(CASA, v, f))
-    if v != "Cingoli_V4":
+    if v != "Cingoli_V5":
         for m in ("best_ncnn_model_Cross3", "best_ncnn_model_PalCol3", "best_ncnn_model_TrianFull3", "best_ncnn_model_Exit3"):
             os.makedirs(os.path.join(CASA, v, m))
             with open(os.path.join(CASA, v, m, "model.ncnn.bin"), "wb") as f: f.truncate(2_000_000)
             with open(os.path.join(CASA, v, m, "model.ncnn.param"), "wb") as f: f.truncate(5000)
-with open(os.path.join(CASA, "Cingoli_V6", "impostazioni.json"), "w") as f:
+with open(os.path.join(CASA, "Cingoli_V7", "impostazioni.json"), "w") as f:
     json.dump({"OST_SEGUI_CONTORNO": True}, f)
 # scatole nere di esempio (solo intestazione e qualche campione)
 for nome, imp, dur, lop in (("run_2026-12-10_12-09-58_V64.jsonl", None, 643.2, 9), ("run_2026-12-11_10-15-02_V69.jsonl", {"OST_SEGUI_CONTORNO": [False, True]}, 412.6, 3)):
@@ -101,6 +101,7 @@ tasto("1", 1.0); foto("3_versioni.png")
 tasto(ESC, 0.8)
 tasto("2", 1.0); tasto(INVIO, 1.0); foto("4_interruttori_ostacolo.png")
 tasto(DX); tasto(DX); tasto(DX); tasto(DX); tasto(GIU); tasto(GIU); foto("5_interruttori_uscita.png")
+tasto("i", 0.8); foto("5b_spiegazione_intera.png"); tasto(" ", 0.6)   # (1.8) tasto I
 tasto(INVIO); foto("6_interruttore_cambiato.png")
 tasto("s", 0.8); foto("7_salvato.png")
 tasto(ESC); tasto("5", 1.0); foto("8_scatole_nere.png")
@@ -117,4 +118,4 @@ tasto("s", 0.8); foto("11_superteam_salvato.png")
 tasto("p", 4.0); tasto("GO\r", 2.0); foto("12_prova_collegamento.png")
 tasto("q\r", 2.0); foto("13_ritorno.png")
 tasto(ESC); tasto("q", 1.0)
-print(open(os.path.join(CASA, "Cingoli_V6", "impostazioni.json")).read())
+print(open(os.path.join(CASA, "Cingoli_V7", "impostazioni.json")).read())

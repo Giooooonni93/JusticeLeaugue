@@ -44,7 +44,7 @@ posto del BNO055, l'Arduino Nano ESP32.
 - **Il resto, uguale al robot a ruote:** Raspberry Pi 5 (Python), camera della linea e camera dell'arena con i 4 modelli
   YOLO NCNN, PCA9685, LiPo 3S 2200 mAh, 3 buck.
 
-## Il codice (ultima versione: **Cingoli V6**, ultimo FIX: **190**)
+## Il codice (ultima versione: **Cingoli V7**, ultimo FIX: **190**)
 - `Cingoli_V1/` parte da **ClaudeRob V65** (robot a ruote, pull request #77 di Robocassano27): stessi nomi dei file
   (`RwdFoto.py`, `ViennaClsRobot.py`, `ViennaDataConf.py`, ...), così scatola nera, cabina e moviola restano uguali.
   I FIX 1-159 sono del robot a ruote; quelli del robot coi cingoli partono dal **FIX 160**.
@@ -71,19 +71,25 @@ posto del BNO055, l'Arduino Nano ESP32.
   GY-511 di riserva, switch, riavvii), rotta dal BNO055, se manca dal GY-511, se mancano tutti e due dai motori, sempre
   continua; `ROTTA_DA`; `Arduino/ProvaBNO055` per la scheda al banco. BIOS in `Raspberry/` (cartelle `Cingoli_V<n>`).
   **I numeri dei FIX sono comuni ai due robot**, ma la V71 di Robocassano27 ha riusato 178-179: prima di scegliere un
-  numero guardare l'ultimo FIX in TUTTI E DUE i repository E nelle loro pull request aperte (il 17/12: 180-187 nella #91 di
-  Gioele; il prossimo libero è **191**). Un FIX portato dal robot a ruote con un numero già usato qui prende un numero nuovo,
+  numero guardare l'ultimo FIX in TUTTI E DUE i repository E nelle loro pull request aperte (il 17/12: Robocassano27
+  arriva al 187, qui al 190; il prossimo libero è **191**). Un FIX portato dal robot a ruote con un numero già usato qui prende un numero nuovo,
   e nel codice si scrive "(FIX n del robot a ruote)".
 - **Cingoli V6** (FIX 188-190, 17/12): allineata al robot a ruote. FIX 188 (= 178 della V71) switch spento durante
   l'ingresso = l'arena non conta; FIX 189 (= 179) Arduino scollegato: niente laser a zero; FIX 190 sketch
   `Arduino/InoSensorCingoli_V3` come lo sketch V6 del robot a ruote (BNO055 in **NDOF**, "morto" solo con tutto a 0,
   righe che continuano: con IMUPLUS e il controllo della V4 il robot a ruote aveva bussola a 0 e STOP ogni 1,2 s);
   BIOS 1.6 con le spiegazioni semplici (`Raspberry/interruttori_spiegati.json`); `ISTRUZIONI_PROVE.md`.
+- **Cingoli V7** (FIX 180-187, 17/12, stessi numeri del robot a ruote): la V72.1 di Robocassano27 (#91, #92). Dalla V72 di
+  Gioele: 180 curva (`CURVA_RECUPERO`), 181 accostamento al triangolo col laser (`SCARICO_GRADUALE`; col cuoppo poi scarica
+  di schiena), 182 uscita subito dopo l'ultima pallina (`USCITA_DIRETTA`, `USCITA_CONFERMA_RAPIDA`), 183 tempo della ricerca
+  dallo scarico. Dalla V72.1: 184-186 il sole sulla camera linea (taratura scartata con esposizione corta, `LUCE_SOCCORSO`,
+  ritaratura alla LoP), 187 scatola nera col punto. BIOS 1.8 (versioni col punto, esempi, tasto I),
+  `INTERRUTTORI_SPIEGATI.md`, `Strumenti/prova_luce_sole.py`. Simulatore, 16 gare: palline 46 → 48, arrivi 9 → 8 (arena seme
+  5: dopo il FIX 182 esce dall'ingresso col giro dei muri).
 - **Da tenere allineato:** a ogni novità del robot a ruote (Robocassano27) si prendono le differenze esatte tra le versioni
   (`diff -ruN ClaudeRob_Vx ClaudeRob_Vy`) e si applicano a una Cingoli nuova; BIOS, sketch e istruzioni si riportano con
-  i nomi `Cingoli`. Il laser sinistro su D8 dello sketch V5 è solo del robot a ruote (morsetto D7 rotto). In attesa:
-  pull request #91 di Robocassano27 (V72 di Gioele + V72.1, "il sole sulla camera linea", FIX 180-187): da portare quando
-  viene unita.
+  i nomi `Cingoli`. Il laser sinistro su D8 dello sketch V5 è solo del robot a ruote (morsetto D7 rotto). Allineata
+  fino a ClaudeRob V72.1 e BIOS 1.8 (17/12). Le versioni possono avere il punto (`Cingoli_V7.1`, come la V72.1).
 - **Prove fatte per la V1:** al banco con hardware finto (calcoli del GY-511 inclinato, cingoli, rotta fusa, cuoppo, riga
   vecchia del BNO055); simulatore V32 di Robocassano27 con `CINGOLI = False` e `CUOPPO = False`: gara identica alla V65
   campione per campione. Il simulatore non ha ancora cingoli e cuoppo. **Non ancora provata sul robot.**

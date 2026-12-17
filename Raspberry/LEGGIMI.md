@@ -6,12 +6,17 @@ Una schermata blu come il "Setup" dei vecchi computer, che parte **all'accension
   `avvia_ultima_versione.sh`, che il BIOS usa: modelli YOLO ricopiati se mancano, `Cingoli_GARA`, `avvio_robot.log`);
 - premendo un tasto si entra nel **menu**:
   1. **Avvia una versione**: tutte le `Cingoli_V<n>` sul robot con impronta, modelli YOLO (4/4 o in rosso) e interruttori
-     cambiati. Quando il programma del robot si chiude, si torna nel BIOS.
+     cambiati. Quando il programma del robot si chiude, si torna nel BIOS. **Dalla 1.7 (15/12)** anche le versioni col
+     punto (`Cingoli_V7.1`): vengono dopo la V7 e prima della V8, anche per l'avvio automatico
+     (`avvia_ultima_versione.sh` nuovo: va ricopiato in `~/` insieme a `bios.py`).
   2. **Interruttori**: i parametri vero/falso di `ViennaDataConf.py` della versione scelta, a gruppi (Ostacolo, Linea,
      Arena, Uscita, Arduino, Camere...), con la spiegazione e il numero del FIX. **Dalla 1.6 (14/12)** la spiegazione è
      in parole semplici: cosa fa, **ACCESO =**, **SPENTO =**, "Cambialo se" e un **consiglio** (lascia ACCESO / da provare /
      non toccare / solo laboratorio). Le spiegazioni stanno in `interruttori_spiegati.json`, accanto a `bios.py`: si
      correggono anche senza fare una versione nuova del robot. Se il file o una voce mancano, si vede il commento del codice.
+     **Dalla 1.8 (17/12, chiesto da Battista per il robot a ruote)** ogni voce ha anche un **esempio** da ACCESO e uno da SPENTO; il tasto **I** apre la
+     spiegazione intera su tutta la pagina. Le stesse spiegazioni da leggere al computer: [`INTERRUTTORI_SPIEGATI.md`](../INTERRUTTORI_SPIEGATI.md)
+     (si rifà con `python3 Strumenti/spiega_interruttori.py`).
      Frecce, Invio/Spazio per ACCESO/SPENTO, `C` = come il codice, `F10` o `S` = salva. Si salvano in
      `impostazioni.json` nella cartella della versione: **il codice e l'impronta non cambiano**. Li legge la **V69 e dopo**
      (le versioni prima si possono lanciare, ma ignorano il file: il BIOS lo dice). Nella scatola nera:

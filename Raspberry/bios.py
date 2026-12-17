@@ -28,8 +28,10 @@ import time
 import hashlib
 import textwrap
 
-VERSIONE_BIOS = "1.6"   # 1.1 (V70): SuperTeam; 1.2 (11/12): F2; 1.3: finestra grande; 1.4: UTF-8; 1.5: anche Ctrl+B;
-                        # 1.6 (14/12): spiegazioni semplici degli interruttori (interruttori_spiegati.json)
+VERSIONE_BIOS = "1.8"   # 1.1 (V70): SuperTeam; 1.2 (11/12): F2; 1.3: finestra grande; 1.4: UTF-8; 1.5: anche Ctrl+B;
+                        # 1.6 (14/12): spiegazioni semplici degli interruttori (interruttori_spiegati.json);
+                        # 1.7 (15/12): versioni col punto (Cingoli_V7.1);
+                        # 1.8 (17/12): esempi ACCESO/SPENTO nelle spiegazioni, tasto I = spiegazione intera
 CASA = os.environ.get("CASA_ROBOT", "/home/pi" if os.path.isdir("/home/pi") else os.path.expanduser("~"))
 CARTELLA_SCATOLE = os.path.join(CASA, "OneDrive", "ScatolaNera")
 MODELLI = ["best_ncnn_model_Cross3", "best_ncnn_model_PalCol3", "best_ncnn_model_TrianFull3", "best_ncnn_model_Exit3"]
@@ -37,7 +39,7 @@ SECONDI_ATTESA = 5
 
 # Gruppi degli interruttori: si riconoscono dall'inizio del nome (il primo che corrisponde vince)
 GRUPPI = [
-    ("Cingoli, cuoppo, giroscopio", ("CINGOLI", "GY511", "ROTTA_FUSA", "CUOPPO", "SCARICO_", "PRESA_")),   # robot coi cingoli
+    ("Cingoli, cuoppo, giroscopio", ("CINGOLI", "GY511", "ROTTA_FUSA", "CUOPPO", "SCARICO_DI_SCHIENA", "PRESA_COL_LASER")),   # robot coi cingoli
     ("Suoni", ("SUONI",)),                                                                                    # robot coi cingoli
     ("Ostacolo", ("OST_",)),
     ("Linea, verdi, incroci", ("VERDE_", "CONTROLLO_VERDE", "DIETRO_", "INCROCI_", "RECUPERO_", "GAP_", "OSCILLA_",
@@ -62,14 +64,15 @@ RE_FIX = re.compile(r"\[FIX ([0-9][0-9/ ,\-]*)\]")
 #  Le versioni sul robot
 # ---------------------------------------------------------------------------------------------------------------------
 def numero(nome):
-    m = re.match(r"^Cingoli_V(\d+)$", nome)
-    return int(m.group(1)) if m else -1
+    """(1.7) V7 = (7, 0), V7.1 = (7, 1): dal 15/12 le versioni possono avere il punto. (-1,) = non è una versione."""
+    m = re.match(r"^Cingoli_V(\d+)(?:\.(\d+))?$", nome)
+    return (int(m.group(1)), int(m.group(2) or 0)) if m else (-1,)
 
 
 def versioni():
     """Le cartelle Cingoli_V<n> con RwdFoto.py, dalla più alta."""
     tutte = [os.path.basename(p) for p in glob.glob(os.path.join(CASA, "Cingoli_V*"))]
-    tutte = [n for n in tutte if numero(n) >= 0 and os.path.isfile(os.path.join(CASA, n, "RwdFoto.py"))]
+    tutte = [n for n in tutte if numero(n) >= (0,) and os.path.isfile(os.path.join(CASA, n, "RwdFoto.py"))]
     return sorted(tutte, key=numero, reverse=True)
 
 
@@ -138,7 +141,7 @@ def gruppo_di(nome):
 
 def leggi_spiegazioni():
     """(1.6) Spiegazioni semplici, scritte per la squadra, in interruttori_spiegati.json (accanto a bios.py o in CASA).
-    Una voce per interruttore: cosa, acceso, spento, spegni_se, consiglio. Se il file o la voce mancano: il commento del
+    Una voce per interruttore: cosa, acceso, esempio_acceso, spento, esempio_spento, spegni_se, consiglio. Se il file o la voce mancano: il commento del
     codice, come prima. Il file non e' codice del robot: si corregge senza fare una versione nuova."""
     for cartella in (os.path.dirname(os.path.abspath(__file__)), CASA):
         try:
@@ -151,34 +154,61 @@ def leggi_spiegazioni():
     return {}
 
 
-def aiuto_interruttore(S, v, y, x, larg, y_max):
-    """(1.6) Scrive la spiegazione di un interruttore nel riquadro AIUTO; restituisce la riga dopo l'ultima scritta."""
+def righe_spiegazione(v, larg):
+    """(1.8) Le righe della spiegazione di un interruttore, come (etichetta, testo, stile): cosa fa, ACCESO = e un esempio,
+    SPENTO = e un esempio, quando cambiarlo, consiglio. Senza spiegazione semplice: il commento del codice."""
     sp = v.get("semplice") or {}
     if not sp.get("cosa"):
-        for r in a_capo(v["descr"], larg)[:max(0, y_max - y - 4)]:
-            S.scrivi(y, x, r)
-            y += 1
-        return y
-    pezzi = [("", sp.get("cosa", ""), "fondo"),
-             ("ACCESO = ", sp.get("acceso", ""), "verde"),
-             ("SPENTO = ", sp.get("spento", ""), "rosso"),
-             ("Cambialo se: ", sp.get("spegni_se", ""), "ciano"),
-             ("Consiglio: ", sp.get("consiglio", ""), "giallo")]
-    for etichetta, testo, stile in pezzi:
+        return [("", r, "fondo") for r in a_capo(v["descr"], larg)]
+    pezzi = [("", sp.get("cosa", ""), "fondo", True),
+             ("ACCESO = ", sp.get("acceso", ""), "verde", False),
+             ("  Esempio: ", sp.get("esempio_acceso", ""), "ciano", True),
+             ("SPENTO = ", sp.get("spento", ""), "rosso", False),
+             ("  Esempio: ", sp.get("esempio_spento", ""), "ciano", True),
+             ("Cambialo se: ", sp.get("spegni_se", ""), "ciano", True),
+             ("Consiglio: ", sp.get("consiglio", ""), "giallo", True)]
+    righe = []
+    for etichetta, testo, stile, vuota_dopo in pezzi:
         if not testo:
             continue
-        righe = a_capo(etichetta + testo, larg)
-        for n, r in enumerate(righe):
-            if y >= y_max - 4:
-                return y
+        rientro = " " * (len(etichetta) - len(etichetta.lstrip()))
+        for n, r in enumerate(textwrap.wrap(etichetta.strip() + " " + testo if etichetta else testo, max(10, larg - len(rientro)))):
             if n == 0 and etichetta:
-                S.scrivi(y, x, etichetta, stile)
-                S.scrivi(y, x + len(etichetta), r[len(etichetta):])
+                righe.append((rientro + etichetta.strip(), r[len(etichetta.strip()):], stile))
             else:
-                S.scrivi(y, x, r)
-            y += 1
+                righe.append(("", rientro + r, "fondo"))
+        if vuota_dopo:
+            righe.append(("", "", "fondo"))
+    while righe and not righe[-1][1] and not righe[-1][0]:
+        righe.pop()
+    return righe
+
+
+def aiuto_interruttore(S, v, y, x, larg, y_max):
+    """Scrive la spiegazione nel riquadro AIUTO, dalla riga y fino a y_max esclusa. (1.8) Se non ci sta, l'ultima riga
+    dice di premere I (la pagina con tutta la spiegazione). Restituisce la riga dopo l'ultima scritta."""
+    righe = righe_spiegazione(v, larg)
+    for i, (etichetta, testo, stile) in enumerate(righe):
+        if y >= y_max - 1 and i < len(righe) - 1:
+            S.scrivi(y, x, "... continua: premi I per tutta la spiegazione", "giallo")
+            return y + 1
+        if etichetta:
+            S.scrivi(y, x, etichetta, stile)
+        S.scrivi(y, x + len(etichetta), testo)
         y += 1
-    return y - 1
+    return y
+
+
+def pagina_spiegazione(S, v, valori):
+    """(1.8) Tasto I: tutta la spiegazione di un interruttore su una pagina intera (anche gli esempi)."""
+    S.base(f"Spiegazione di {v['nome']}", [("un tasto qualsiasi", "torna agli interruttori")])
+    H, W = S.dim
+    S.cornice(3, 1, H - 5, W - 2, v["nome"] + (f"  (FIX {v['fix']})" if v["fix"] else ""))
+    y = aiuto_interruttore(S, v, 5, 4, W - 8, H - 6)
+    S.scrivi(H - 5, 4, f"Nel codice: {'ACCESO' if v['codice'] else 'SPENTO'}      "
+                       f"Adesso: {'ACCESO' if valori[v['nome']] else 'SPENTO'}", "ciano")
+    S.scr.refresh()
+    S.scr.getch()
 
 
 def leggi_interruttori(nome):
@@ -711,8 +741,8 @@ def interruttori(S, stato):
         sel = min(sel, len(voci) - 1)
         modificato = valori != iniziali
         S.base(f"Interruttori di {nome}" + ("   * NON SALVATO" if modificato else ""),
-               [("←→", "gruppo"), ("↑↓", "scegli"), ("Invio/Spazio", "acceso/spento"), ("C", "come il codice"),
-                ("F10/S", "salva"), ("Esc", "indietro")])
+               [("←→", "gruppo"), ("↑↓", "scegli"), ("Invio/Spazio", "acceso/spento"), ("I", "spiegazione"),
+                ("C", "come il codice"), ("F10/S", "salva"), ("Esc", "indietro")])
         H, W = S.dim
         # i gruppi in alto, come le schede dei BIOS
         etichette = []
@@ -756,12 +786,11 @@ def interruttori(S, stato):
             S.scrivi(y, lista_w + 4, f"FIX {v['fix']}", "ciano")
             y += 1
         y += 1
-        y = aiuto_interruttore(S, v, y, lista_w + 4, dx - 4, H - 12)
-        y += 1
-        S.scrivi(y, lista_w + 4, f"Nel codice: {'ACCESO' if v['codice'] else 'SPENTO'}", "ciano")
-        S.scrivi(y + 1, lista_w + 4, f"Adesso:     {'ACCESO' if valori[v['nome']] else 'SPENTO'}",
+        aiuto_interruttore(S, v, y, lista_w + 4, dx - 4, H - 9)     # (1.8) fino in fondo al riquadro
+        S.scrivi(H - 8, lista_w + 4, f"Nel codice: {'ACCESO' if v['codice'] else 'SPENTO'}", "ciano")
+        S.scrivi(H - 7, lista_w + 4, f"Adesso:     {'ACCESO' if valori[v['nome']] else 'SPENTO'}",
                  "giallo" if valori[v["nome"]] != v["codice"] else "ciano")
-        S.scrivi(y + 3, lista_w + 4, "* = diverso dal codice", "ciano")
+        S.scrivi(H - 5, lista_w + 4, "* = diverso dal codice   I = tutta la spiegazione", "ciano")
         if messaggio:
             S.avvisa(messaggio, "rosso" if messaggio.startswith("ATTENZIONE") else "giallo")
         S.scr.refresh()
@@ -779,6 +808,8 @@ def interruttori(S, stato):
             valori[v["nome"]] = not valori[v["nome"]]
         elif k in (ord("c"), ord("C")):
             valori[v["nome"]] = v["codice"]
+        elif k in (ord("i"), ord("I"), ord("?")):          # (1.8) la spiegazione su una pagina intera
+            pagina_spiegazione(S, v, valori)
         elif k in (curses.KEY_F10, ord("s"), ord("S")):
             n = salva_impostazioni(nome, valori, codice)
             iniziali = dict(valori)

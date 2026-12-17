@@ -5,11 +5,11 @@ robot a ruote (repository Robocassano27): piste, luci, YOLO "oracolo", replay so
 
 ```
 pip install numpy opencv-python
-python esegui.py "../Cingoli_V6" prova 480 scuola_nuova
+python esegui.py "../Cingoli_V7" prova 480 scuola_nuova
 python crea_replay.py prova.html replay_prova.json:"La mia prova"
 ```
 Scenari utili: `scuola_nuova` (la pista della scuola), `arena` (parte davanti all'ingresso: si provano presa e
-scarico), `rcj2026`. Su Windows e Mac: doppio clic su `SIMULA.bat` / `SIMULA.command` (usano `../Cingoli_V6`).
+scarico), `rcj2026`. Su Windows e Mac: doppio clic su `SIMULA.bat` / `SIMULA.command` (usano `../Cingoli_V7`).
 
 ## Novità della V3 (17/12): il BNO055 in NDOF
 Lo sketch `InoSensorCingoli_V3` usa il BNO055 in **NDOF** (con la bussola interna), come lo sketch V6 del robot a ruote. Il

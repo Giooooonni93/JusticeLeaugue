@@ -37,7 +37,8 @@ if [ -z "$SCELTA" ] && [ -f "$CASA/Cingoli_FISSA" ]; then
 fi
 if [ -z "$SCELTA" ]; then
     # le cartelle Cingoli_V<numero> in ordine di numero, dalla più alta: la prima con RwdFoto.py
-    for d in $(ls -d Cingoli_V[0-9]* 2>/dev/null | grep -E '^Cingoli_V[0-9]+$' | sed 's/^Cingoli_V//' | sort -n -r); do
+    # (15/12) anche col punto: Cingoli_V7.1 viene dopo Cingoli_V7 e prima di Cingoli_V8 (sort -V)
+    for d in $(ls -d Cingoli_V[0-9]* 2>/dev/null | grep -E '^Cingoli_V[0-9]+(\.[0-9]+)?$' | sed 's/^Cingoli_V//' | sort -V -r); do
         if [ -f "$CASA/Cingoli_V$d/RwdFoto.py" ]; then SCELTA="Cingoli_V$d"; break; fi
     done
 fi
@@ -58,7 +59,7 @@ for m in $MODELLI; do
     SORGENTE=""
     if buono "$CASA/$m"; then SORGENTE="$CASA/$m"; fi
     if [ -z "$SORGENTE" ]; then
-        for d in $(ls -d Cingoli_V[0-9]* 2>/dev/null | grep -E '^Cingoli_V[0-9]+$' | sed 's/^Cingoli_V//' | sort -n -r); do
+        for d in $(ls -d Cingoli_V[0-9]* 2>/dev/null | grep -E '^Cingoli_V[0-9]+(\.[0-9]+)?$' | sed 's/^Cingoli_V//' | sort -V -r); do
             if [ "Cingoli_V$d" != "$SCELTA" ] && buono "$CASA/Cingoli_V$d/$m"; then SORGENTE="$CASA/Cingoli_V$d/$m"; break; fi
         done
     fi
