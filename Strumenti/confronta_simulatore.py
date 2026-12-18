@@ -34,8 +34,9 @@ print("RISULTATO " + json.dumps({"fine": r["fine"], "durata": r["durata"], "erro
 
 
 def numero(c):
-    m = re.search(r"Cingoli_V(\d+)$", c.rstrip("/"))
-    return int(m.group(1)) if m else -1
+    # V7 = (7, 0), V7.1 = (7, 1): dal 15/12 le versioni possono avere il punto. (-1,) = non è una versione.
+    m = re.search(r"Cingoli_V(\d+)(?:\.(\d+))?$", c.rstrip("/"))
+    return (int(m.group(1)), int(m.group(2) or 0)) if m else (-1,)
 
 
 def simulatore():
@@ -58,7 +59,7 @@ def gara(sim, cartella, scen, seme, cartella_tmp):
 
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("-")]
-    tutte = sorted([c for c in glob.glob(os.path.join(RADICE, "Cingoli_V*")) if numero(c) >= 0], key=numero)
+    tutte = sorted([c for c in glob.glob(os.path.join(RADICE, "Cingoli_V*")) if numero(c) >= (0,)], key=numero)
     nuova = os.path.join(RADICE, os.path.basename(a[0].rstrip("/"))) if a else tutte[-1]
     if len(a) > 1:
         vecchia = os.path.join(RADICE, os.path.basename(a[1].rstrip("/")))

@@ -28,12 +28,19 @@ RADICE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__))
 
 
 def numero(cartella):
-    m = re.search(r"Cingoli_V(\d+)$", cartella.rstrip("/"))
-    return int(m.group(1)) if m else -1
+    """Il numero della versione come tupla, per metterle in ordine: V7 = (7, 0), V7.1 = (7, 1). (-1,) se non è una
+    versione. Dal 15/12 le versioni possono avere il punto (come la V72.1 del robot a ruote, scelta del prof)."""
+    m = re.search(r"Cingoli_V(\d+)(?:\.(\d+))?$", cartella.rstrip("/"))
+    return (int(m.group(1)), int(m.group(2) or 0)) if m else (-1,)
+
+
+def nome_numero(n):
+    """(7, 1) -> "7.1", (7, 0) -> "7"."""
+    return f"{n[0]}.{n[1]}" if len(n) > 1 and n[1] else f"{n[0]}"
 
 
 def versioni():
-    c = [p for p in glob.glob(os.path.join(RADICE, "Cingoli_V*")) if os.path.isdir(p) and numero(p) >= 0]
+    c = [p for p in glob.glob(os.path.join(RADICE, "Cingoli_V*")) if os.path.isdir(p) and numero(p) >= (0,)]
     return sorted(c, key=numero)
 
 
@@ -76,10 +83,10 @@ def main():
     # 2. VERSIONE
     try:
         conf = open(os.path.join(nuova, "ViennaDataConf.py"), encoding="utf-8").read()
-        m = re.search(r'^VERSIONE\s*=\s*"Cingoli V(\d+)"', conf, re.M)
+        m = re.search(r'^VERSIONE\s*=\s*"Cingoli V(\d+(?:\.\d+)?)"', conf, re.M)
         if not m:
             errori.append("in ViennaDataConf.py manca VERSIONE = \"Cingoli V<n>\"")
-        elif int(m.group(1)) != n:
+        elif m.group(1) != nome_numero(n):
             errori.append(f"VERSIONE dice V{m.group(1)} ma la cartella è {nome}")
     except FileNotFoundError:
         errori.append("manca ViennaDataConf.py")
@@ -113,8 +120,9 @@ def main():
     readme = os.path.join(RADICE, "README.md")
     if os.path.exists(readme):
         testo = open(readme, encoding="utf-8").read()
-        if f"Cingoli V{n}" not in testo and f"Cingoli_V{n}" not in testo:
-            avvisi.append(f"README.md non nomina la Cingoli V{n}: aggiorna intestazione, \"Sul campo\" e \"Cosa c'è qui\"")
+        nn = nome_numero(n)
+        if f"Cingoli V{nn}" not in testo and f"Cingoli_V{nn}" not in testo:
+            avvisi.append(f"README.md non nomina la Cingoli V{nn}: aggiorna intestazione, \"Sul campo\" e \"Cosa c'è qui\"")
 
     # 5. versioni vecchie non toccate
     if base:
@@ -125,7 +133,7 @@ def main():
                                        capture_output=True, text=True, check=True).stdout.split()
             toccate = sorted({f.split("/")[0] for f in out
                               if f.startswith("Cingoli_V") and f.split("/")[0] in esistenti
-                              and numero(f.split("/")[0]) >= 0 and "__pycache__" not in f})
+                              and numero(f.split("/")[0]) >= (0,) and "__pycache__" not in f})
             if toccate:
                 errori.append(f"la pull request modifica versioni già unite: {toccate} "
                               f"(si copia l'ultima in una cartella nuova e si lavora lì)")

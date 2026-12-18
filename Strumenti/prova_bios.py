@@ -1,6 +1,6 @@
 """Prova del BIOS (V69): fa girare Raspberry/bios.py in un terminale finto 120 x 40 (pyte), con una "casa" finta del Raspberry
-(versioni Cingoli V3, V4, V5 copiate dal repository, modelli YOLO finti, due scatole nere finte), preme i tasti e salva le
-schermate in PNG. Alla fine stampa impostazioni.json della Cingoli V5.
+(versioni V64, V65, V68, V69 copiate dal repository, modelli YOLO finti, due scatole nere finte), preme i tasti e salva le
+schermate in PNG. Alla fine stampa impostazioni.json della V69 (deve esserci USCITA_DISCESA_FUORI false).
 
 Uso:  pip install pyte pillow
       python3 prova_bios.py [cartella dove salvare le schermate]     (di base: ./anteprima_bios)
@@ -15,17 +15,17 @@ os.makedirs(OUT, exist_ok=True)
 CASA = os.path.join(OUT, "casa_finta")
 shutil.rmtree(CASA, ignore_errors=True)
 os.makedirs(os.path.join(CASA, "OneDrive", "ScatolaNera"))
-for v in ("Cingoli_V3", "Cingoli_V4", "Cingoli_V5"):
+for v in ("Cingoli_V5", "Cingoli_V6", "Cingoli_V7"):
     os.makedirs(os.path.join(CASA, v))
     for f in os.listdir(os.path.join(REPO, v)):
         if f.endswith(".py") or f == "avvia.sh":
             shutil.copy(os.path.join(REPO, v, f), os.path.join(CASA, v, f))
-    if v != "Cingoli_V3":
+    if v != "Cingoli_V5":
         for m in ("best_ncnn_model_Cross3", "best_ncnn_model_PalCol3", "best_ncnn_model_TrianFull3", "best_ncnn_model_Exit3"):
             os.makedirs(os.path.join(CASA, v, m))
             with open(os.path.join(CASA, v, m, "model.ncnn.bin"), "wb") as f: f.truncate(2_000_000)
             with open(os.path.join(CASA, v, m, "model.ncnn.param"), "wb") as f: f.truncate(5000)
-with open(os.path.join(CASA, "Cingoli_V5", "impostazioni.json"), "w") as f:
+with open(os.path.join(CASA, "Cingoli_V7", "impostazioni.json"), "w") as f:
     json.dump({"OST_SEGUI_CONTORNO": True}, f)
 # scatole nere di esempio (solo intestazione e qualche campione)
 for nome, imp, dur, lop in (("run_2026-12-10_12-09-58_V64.jsonl", None, 643.2, 9), ("run_2026-12-11_10-15-02_V69.jsonl", {"OST_SEGUI_CONTORNO": [False, True]}, 412.6, 3)):
@@ -35,7 +35,25 @@ for nome, imp, dur, lop in (("run_2026-12-10_12-09-58_V64.jsonl", None, 643.2, 9
         f.write(json.dumps(testa) + "\n" + json.dumps({"tipo": "c", "t": dur, "lop": lop}) + "\n")
 
 COL, RIG = 120, 40
-schermo = pyte.Screen(COL, RIG); flusso = pyte.ByteStream(schermo)
+class Schermo(pyte.Screen):
+    """(BIOS 1.6) pyte non conosce CSI n S / CSI n T (scorri su / giu' nella regione), che ncurses usa: senza, alcune
+    righe restavano quelle di prima solo nell'anteprima (sul terminale vero no)."""
+    def scroll_up(self, n=1, *a, **k):
+        x, y = self.cursor.x, self.cursor.y
+        alto, basso = self.margins or pyte.screens.Margins(0, self.lines - 1)
+        self.cursor.y = basso
+        for _ in range(max(1, n or 1)):
+            self.index()
+        self.cursor.x, self.cursor.y = x, y
+    def scroll_down(self, n=1, *a, **k):
+        x, y = self.cursor.x, self.cursor.y
+        alto, basso = self.margins or pyte.screens.Margins(0, self.lines - 1)
+        self.cursor.y = alto
+        for _ in range(max(1, n or 1)):
+            self.reverse_index()
+        self.cursor.x, self.cursor.y = x, y
+pyte.ByteStream.csi = dict(pyte.ByteStream.csi, S="scroll_up", T="scroll_down")
+schermo = Schermo(COL, RIG); flusso = pyte.ByteStream(schermo)
 pid, fd = pty.fork()
 if pid == 0:
     os.environ.update(CASA_ROBOT=CASA, TERM="xterm", LANG="C.UTF-8", LC_ALL="C.UTF-8", COLUMNS=str(COL), LINES=str(RIG))
@@ -83,6 +101,7 @@ tasto("1", 1.0); foto("3_versioni.png")
 tasto(ESC, 0.8)
 tasto("2", 1.0); tasto(INVIO, 1.0); foto("4_interruttori_ostacolo.png")
 tasto(DX); tasto(DX); tasto(DX); tasto(DX); tasto(GIU); tasto(GIU); foto("5_interruttori_uscita.png")
+tasto("i", 0.8); foto("5b_spiegazione_intera.png"); tasto(" ", 0.6)   # (1.8) tasto I
 tasto(INVIO); foto("6_interruttore_cambiato.png")
 tasto("s", 0.8); foto("7_salvato.png")
 tasto(ESC); tasto("5", 1.0); foto("8_scatole_nere.png")
@@ -99,4 +118,4 @@ tasto("s", 0.8); foto("11_superteam_salvato.png")
 tasto("p", 4.0); tasto("GO\r", 2.0); foto("12_prova_collegamento.png")
 tasto("q\r", 2.0); foto("13_ritorno.png")
 tasto(ESC); tasto("q", 1.0)
-print(open(os.path.join(CASA, "Cingoli_V5", "impostazioni.json")).read())
+print(open(os.path.join(CASA, "Cingoli_V7", "impostazioni.json")).read())

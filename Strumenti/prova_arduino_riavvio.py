@@ -8,6 +8,8 @@ e un Arduino finto, e si prende LaserVeri() da RwdFoto.py.
 2. RIAVVIO a metà gara (come a 462 s): l'Arduino manda rotta 100 e laser 30/150/40; poi "[Errno 5]" per 0,8 s (USB
    sparita); ricompare con la rotta del BNO055 ripartita da 20 e, per i primi 0,3 s, i laser a 0 (appena accesi).
    Subito dopo la riconnessione si chiede LaserVeri() (come CercaApertura) e la rotta (GetGyro).
+3. (V71, FIX 179) ARDUINO SCOLLEGATO A LUNGO: la porta USB sparisce per 7 s (foto della cabina 11/12 09:12). A 0,6 s si
+   chiede LaserVeri(): V68-V70 dopo 3 s restituiscono gli 0 ("muro a 0 cm"); dalla V71 si aspetta che l'Arduino torni.
 
 Uso: python3 prova_arduino_riavvio.py <cartella versione>
 """
@@ -128,6 +130,20 @@ def main():
     time.sleep(0.6)
     rotta = r.GetGyro()[2]
     vero_print(f"   rotta dopo il riavvio: {rotta} -> {'continua (giusto)' if abs(rotta - 100) <= 2 else 'SALTATA (prima era 100)'}")
+
+    # ---------------- 3. Arduino scollegato a lungo (FIX 179) ----------------
+    vero_print("\n3. ARDUINO SCOLLEGATO PER 7 s (porta USB sparita), davanti la porta: 150 cm")
+    time.sleep(1.5)
+    STATO["riga"], STATO["riga_avvio"] = b"30,150,40,100,0,0,0,1,0,0\n", None
+    time.sleep(0.5)
+    STATO["errore"] = True
+    t_inizio[0] = time.time()
+    threading.Timer(7.0, lambda: STATO.update(errore=False)).start()
+    time.sleep(0.6)
+    t1 = time.time()
+    d = LaserVeri()
+    vero_print(f"   a 0,6 s: LaserVeri = {d} (risposta dopo {time.time() - t1:.1f} s) -> "
+               f"{'MURO A ' + str(d[1]) + ' cm (sbagliato)' if d[1] < 100 else 'la porta (giusto)'}")
     r.running = False
 
 

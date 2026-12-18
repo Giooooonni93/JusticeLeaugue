@@ -1,0 +1,822 @@
+{
+ "_leggimi": "Spiegazioni semplici degli interruttori, mostrate dal BIOS (dalla 1.6; dalla 1.8 anche gli esempi e il tasto I per la pagina intera). Una voce per nome: cosa = cosa fa; acceso / spento = cosa succede; esempio_acceso / esempio_spento = una scena in pista; spegni_se = quando conviene cambiarlo; consiglio = cosa tenere in gara. Si possono correggere e aggiungere voci senza toccare il codice del robot. Se una voce manca, il BIOS mostra il commento del codice come prima.",
+ "OST_RAMPA_VERIFICA": {
+  "cosa": "Quando il muso si alza davanti a qualcosa, il robot controlla se è davvero una rampa o se ha urtato l'ostacolo.",
+  "acceso": "Avanza piano 1,5 s: se sale oltre 14 gradi è una rampa, se no è l'ostacolo e lo aggira.",
+  "spento": "Ogni muso alzato è una rampa (prima della V59 l'ostacolo veniva preso per una rampa).",
+  "spegni_se": "Il robot si ferma all'inizio delle rampe vere.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Davanti c'è la scatola dell'ostacolo e il muso si alza di 7 gradi toccandola: il robot capisce che non è una rampa e la aggira.",
+  "esempio_spento": "24/11, V58: il robot ha preso l'ostacolo per una rampa e ha continuato a spingerlo."
+ },
+ "OST_BORDO": {
+  "cosa": "Mentre aggira l'ostacolo, se la camera vede il bordo della pista torna indietro e passa dall'altra parte.",
+  "acceso": "Non cade dalla pista girando intorno all'ostacolo.",
+  "spento": "Aggira sempre dal lato scelto, anche se c'è il bordo.",
+  "spegni_se": "Si ferma o torna indietro senza motivo vicino all'ostacolo.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il robot aggira l'ostacolo a sinistra, ma a sinistra finisce la pista: la camera vede poco bianco, torna indietro e passa a destra.",
+  "esempio_spento": "Il robot gira intorno all'ostacolo dal lato del bordo e cade dalla pista."
+ },
+ "OST_SEGUI_CONTORNO": {
+  "cosa": "Aggira l'ostacolo seguendone il bordo con il laser laterale, invece di fare un rettangolo fisso.",
+  "acceso": "Gira stretto intorno all'ostacolo, a circa 9 cm.",
+  "spento": "Fa il rettangolo di sempre (più largo).",
+  "spegni_se": "Perde la linea dopo l'ostacolo o lo tocca. Serve il laser del lato dove gira.",
+  "consiglio": "da provare (oggi spento)",
+  "esempio_acceso": "Ostacolo rotondo: il robot ci gira intorno a circa 9 cm, come seguendo un muro, e ritrova la linea dall'altra parte.",
+  "esempio_spento": "Il robot fa un rettangolo largo intorno all'ostacolo (04/12: giro largo di 16-23 s)."
+ },
+ "CURVA_RECUPERO": {
+  "cosa": "(Gioele, V72) In curva, se il robot spinge sempre dallo stesso lato senza girare, si rimette sulla linea.",
+  "acceso": "Ruota di 12 gradi verso la curva e fa un passo.",
+  "spento": "Come la V71.",
+  "spegni_se": "Fa manovre strane nelle curve normali.",
+  "consiglio": "da provare",
+  "esempio_acceso": "Curva stretta: il robot spinge a destra ma non gira (ruota bloccata contro qualcosa); dopo qualche spinta ruota di 12 gradi e riparte.",
+  "esempio_spento": "Il robot continua a spingere dallo stesso lato senza muoversi finché non arriva la LoP."
+ },
+ "VERDE_SALITA_AVANZA": {
+  "cosa": "Verde visto in salita: avanza fino all'incrocio prima di girare.",
+  "acceso": "Gira sopra l'incrocio, non prima.",
+  "spento": "Si ferma e gira subito (girava 13 cm prima).",
+  "spegni_se": "In salita sbaglia la svolta al verde.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Verde a destra a metà rampa: il robot sale fino all'incrocio e gira con le ruote sopra l'incrocio.",
+  "esempio_spento": "16/11: in salita il robot girava 13 cm prima dell'incrocio e usciva dalla linea."
+ },
+ "VERDE_SALITA_FINISCI": {
+  "cosa": "Verde visto in salita: prima finisce la salita, poi cerca l'incrocio.",
+  "acceso": "Non gira mentre è ancora inclinato.",
+  "spento": "Prova a girare anche sulla rampa.",
+  "spegni_se": "Alla rotonda in cima alla rampa va dritto.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Rotonda in cima alla rampa: il robot finisce la salita e gira solo quando è in piano.",
+  "esempio_spento": "23/11, V56: il robot provava a girare ancora inclinato e prendeva il ramo sbagliato."
+ },
+ "OSCILLA_CONTROLLO": {
+  "cosa": "Se nel seguilinea sterza a destra e a sinistra senza avanzare, si ferma e decide.",
+  "acceso": "Dopo 6 s di destra-sinistra si ferma, guarda il verde o passa l'angolo.",
+  "spento": "Può restare a oscillare per sempre in un angolo.",
+  "spegni_se": "Si ferma in tratti dove seguiva bene.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Angolo della piastrella col quadrato: dopo 6 s di destra-sinistra il robot si ferma, cerca il verde e poi passa l'angolo.",
+  "esempio_spento": "23/11 12:25, V57: il robot ha oscillato a lungo nello stesso angolo."
+ },
+ "VERDE_DISCESA_AVANZA": {
+  "cosa": "Verde visto in discesa: avanza fino all'incrocio e gira lì.",
+  "acceso": "Gira sopra l'incrocio in fondo alla discesa.",
+  "spento": "Torna indietro e poi gira (andava dritto 4 volte su 4).",
+  "spegni_se": "In discesa sbaglia la svolta al verde.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Incrocio con due verdi in fondo alla discesa: il robot arriva sopra l'incrocio e gira di 90 gradi.",
+  "esempio_spento": "13/11, V48: in fondo alla discesa il robot andava dritto 4 volte su 4."
+ },
+ "CONTROLLO_VERDE": {
+  "cosa": "Secondo parere sui verdi: controlla con i colori che il verde sia prima dell'incrocio.",
+  "acceso": "Gira solo se anche i colori confermano il verde.",
+  "spento": "Decide solo YOLO.",
+  "spegni_se": "Ignora verdi veri (luce strana sul verde).",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "YOLO vede un verde dopo l'incrocio (non vale): i colori dicono che è dalla parte sbagliata e il robot va dritto.",
+  "esempio_spento": "Il robot gira per un verde che stava dopo l'incrocio e sbaglia strada."
+ },
+ "DIETRO_CONFERMA": {
+  "cosa": "Dietrofront (doppio verde) solo se è sicuro.",
+  "acceso": "Il doppio verde deve essere confermato dai colori e rivisto da fermo.",
+  "spento": "Fa dietrofront appena YOLO vede due verdi.",
+  "spegni_se": "Non fa il dietrofront sui doppi verdi veri.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Due verdi veri: il robot si ferma, li rivede, i colori confermano e fa il dietrofront.",
+  "esempio_spento": "Un riflesso fa vedere a YOLO due verdi: il robot fa dietrofront senza motivo."
+ },
+ "GAP_SEGUI_FINO_AL_VUOTO": {
+  "cosa": "Interruzione della linea (il nastro nero finisce e riprende più avanti, fino a 20 cm dopo). Decide COME il robot attraversa il pezzo senza linea.",
+  "acceso": "Il robot continua a seguire il nastro fino all'ultimo centimetro, guarda in che direzione va l'ultimo pezzo e attraversa il vuoto dritto in quella direzione, tenendo la rotta col giroscopio.",
+  "esempio_acceso": "Il nastro arriva un po' storto all'interruzione: il robot si mette nella stessa direzione dell'ultimo pezzo e dall'altra parte ritrova la linea.",
+  "spento": "Il robot si ferma appena YOLO vede l'interruzione (\"Di\"), arretra un po', si allinea alla linea che vede e poi va dritto (il metodo vecchio, V23).",
+  "esempio_spento": "Se YOLO vede l'interruzione quando il robot è ancora lontano dalla fine del nastro, si allinea a un pezzo di linea storto e attraversa nella direzione sbagliata.",
+  "spegni_se": "Alle interruzioni il robot sbaglia direzione spesso e con il metodo vecchio va meglio.",
+  "consiglio": "lascia ACCESO"
+ },
+ "GAP_SEGUI_FILTRO_RIGHE": {
+  "cosa": "Lavora insieme a GAP_SEGUI_FINO_AL_VUOTO. Mentre segue il nastro fino alla fine, il robot non prende per linea le righe nere SOTTILI: fessure tra le piastrelle, bordi dello scotch, ombre strette. In più non può girare più di 45 gradi in tutto.",
+  "acceso": "Le righe più sottili di 15 pixel (il nastro vero è circa 70) vengono cancellate dall'immagine prima di decidere dove andare.",
+  "esempio_acceso": "Nel tunnel (13/11) il nastro finisce e sotto la camera c'è la fessura tra due piastrelle: il robot la ignora e attraversa dritto.",
+  "spento": "Anche le fessure e lo scotch contano come linea, e non c'è il limite dei 45 gradi.",
+  "esempio_spento": "13/11, V48: alla fine del nastro nel tunnel il robot ha inseguito la fessura tra le piastrelle ed è girato di 105 gradi, uscendo dal percorso.",
+  "spegni_se": "Il robot perde linee vere molto sottili (per esempio una linea disegnata a pennarello invece che col nastro).",
+  "consiglio": "lascia ACCESO"
+ },
+ "RECUPERO_SICURO": {
+  "cosa": "Linea persa (la camera vede solo bianco, YOLO dice \"Bi\"): decide COME il robot la cerca.",
+  "acceso": "Il robot non va mai avanti alla cieca. Prima gira sul posto a ventaglio (30, 60, 90, 120 gradi a destra e a sinistra di dove l'ha persa); se non la vede torna indietro a piccoli passi sulla strada appena fatta, guardando dopo ogni passo; poi rifà il ventaglio.",
+  "esempio_acceso": "Dopo una curva a gomito la linea riparte quasi all'indietro: il robot la ritrova girando di 90-120 gradi senza muoversi dal posto.",
+  "spento": "Ricerca vecchia: gira di 25 gradi da una parte e di 50 dall'altra e, appena vede un po' di nero, va avanti; se non vede niente arretra 0,7 s e riparte.",
+  "esempio_spento": "Vicino al bordo della pista vede un'ombra scura, ci va contro credendo che sia la linea e cade dal bordo (LoP).",
+  "spegni_se": "La ricerca è troppo lenta e la pista non ha bordi pericolosi.",
+  "consiglio": "lascia ACCESO"
+ },
+ "INCROCI_DRITTI": {
+  "cosa": "Incrocio SENZA quadrati verdi: per regolamento si va dritto. Decide COME il robot lo attraversa.",
+  "acceso": "Il robot riconosce l'incrocio, si gira verso il ramo opposto a quello da cui arriva e lo attraversa dritto per 0,7 s tenendo la rotta col giroscopio. Per 2 s non cerca un altro incrocio, e subito dopo una svolta al verde non interviene.",
+  "esempio_acceso": "Il robot arriva all'incrocio un po' storto, verso destra: invece di farsi tirare dal ramo di destra, si raddrizza e prosegue sul ramo davanti.",
+  "spento": "Nessun aiuto: il seguilinea segue il \"centro\" di tutto il nero che vede, come all'inizio.",
+  "esempio_spento": "Arrivando storto, il centro del nero è spostato verso il ramo laterale: il robot gira lì e finisce su una linea fuori sequenza (nel simulatore fino a 3 LoP a gara).",
+  "spegni_se": "Il robot prende una curva normale per un incrocio e la \"taglia\" (succede nel simulatore prima del tunnel).",
+  "consiglio": "lascia ACCESO"
+ },
+ "GAP_ARGENTO_CONTROLLO": {
+  "cosa": "A fine nastro riguarda da fermo: se vede l'argento, è l'ingresso dell'arena.",
+  "acceso": "Riconosce l'ingresso preso di sbieco.",
+  "spento": "A fine nastro attraversa e basta.",
+  "spegni_se": "Si ferma a guardare a ogni interruzione.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il robot arriva di sbieco all'ingresso: a fine nastro si ferma, vede l'argento ed entra nell'arena.",
+  "esempio_spento": "01/12, V63: 4 LoP all'ingresso preso di sbieco, scambiato per un'interruzione."
+ },
+ "IMPENNATA_RADDRIZZA": {
+  "cosa": "Robot sulle ruote davanti (dopo l'altalena): si raddrizza.",
+  "acceso": "Fa dei colpetti per rimettersi su quattro ruote.",
+  "spento": "Resta sul muso finché non lo si aiuta.",
+  "spegni_se": "Fa colpetti quando non serve.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Dopo l'altalena il robot è sul muso a -60 gradi: colpetti di retromarcia e torna su quattro ruote.",
+  "esempio_spento": "Il robot resta sul muso finché l'arbitro non chiama LoP."
+ },
+ "IMPENNATA_TOLLERANTE": {
+  "cosa": "Serve a capire che il robot è finito SUL MUSO (sulle ruote davanti, inclinato in avanti di più di 35 gradi), di solito dopo l'altalena. Il controllo vuole due cose: muso molto giù (giroscopio) e laser davanti vicino al pavimento.",
+  "acceso": "Il controllo è più largo: va bene anche il laser a 0 (troppo vicino al pavimento per misurare) se il muso è giù di 45 gradi; e se il muso è giù di 50 gradi o più basta il giroscopio, qualunque cosa dica il laser.",
+  "esempio_acceso": "Dopo l'altalena il robot è a -60 gradi e il laser guarda oltre la tavola e legge 80 cm: capisce lo stesso di essere sul muso e fa i colpetti per raddrizzarsi.",
+  "spento": "Il robot si crede sul muso solo se il laser davanti legge tra 1 e 10 cm.",
+  "esempio_spento": "16/11, V53: robot sul muso, laser a 0 o lontano, il colpetto per raddrizzarsi non è mai partito.",
+  "spegni_se": "In una discesa normale e ripida il robot scrive \"Muso giù\" e fa i colpetti senza motivo.",
+  "consiglio": "lascia ACCESO"
+ },
+ "IMPENNATA_PROVA_AVANTI": {
+  "cosa": "Sul muso: dopo i colpetti indietro, prova colpetti in avanti.",
+  "acceso": "Se indietro non basta, prova avanti.",
+  "spento": "Solo colpetti indietro.",
+  "spegni_se": "I colpetti avanti lo fanno cadere peggio.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Due colpetti indietro non bastano: il robot prova in avanti e scende dal muso.",
+  "esempio_spento": "23/11, V56: colpetti indietro inutili, il robot è rimasto a -75 gradi con 2 LoP."
+ },
+ "IMPENNATA_ANTERIORI": {
+  "cosa": "Sul muso: prima prova a scendere muovendo solo le ruote davanti.",
+  "acceso": "Ruote davanti indietro al massimo per 2,5 s, poi i colpetti.",
+  "spento": "Subito i colpetti.",
+  "spegni_se": "Peggiora (il 26/11 da -54 è andato a -82 gradi).",
+  "consiglio": "da guardare",
+  "esempio_acceso": "Sul muso: le ruote davanti girano indietro al massimo e in 1,3 s il robot torna giù (prova nel simulatore).",
+  "esempio_spento": "Subito i colpetti con tutte e quattro le ruote."
+ },
+ "FINE_SALITA_GUARDA": {
+  "cosa": "Se ha visto il verde in salita, in cima si ferma 1,5 s e guarda l'incrocio.",
+  "acceso": "Non sbaglia la rotonda in cima alla rampa.",
+  "spento": "Non si ferma in cima.",
+  "spegni_se": "Si ferma in cima anche senza verde.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Verde visto in salita: in cima il robot si ferma 1,5 s, rivede l'incrocio da fermo e gira dalla parte giusta.",
+  "esempio_spento": "In cima alla rampa il robot non si ferma e sbaglia la rotonda."
+ },
+ "FINE_SALITA_NO_ALTALENA": {
+  "cosa": "Lavora insieme a FINE_SALITA_GUARDA. Se il robot ha visto un verde in salita, in cima si ferma 1,5 s a guardare l'incrocio. Ma in cima all'ALTALENA non deve fermarsi: questo interruttore lo capisce.",
+  "acceso": "Durante la sosta di 1,5 s il robot controlla il beccheggio: se scende sotto -10 gradi vuol dire che la tavola si sta abbassando, cioè è l'altalena. La sosta finisce subito e ci pensa la procedura dell'altalena.",
+  "esempio_acceso": "Il robot sale sull'altalena, la tavola si abbassa: scrive \"Era l'altalena: niente sosta\" e scende normalmente.",
+  "spento": "La sosta dura sempre 1,5 s, anche se il robot è sul perno dell'altalena.",
+  "esempio_spento": "24/11, V58: tre volte il robot è rimasto fermo 1,5 s proprio sul perno dell'altalena, mentre la tavola si muoveva.",
+  "spegni_se": "Il robot non fa più la sosta in cima alle rampe vere con la rotonda.",
+  "consiglio": "lascia ACCESO"
+ },
+ "ALTALENA_ATTIVA": {
+  "cosa": "Riconosce l'altalena dal salto del muso quando la tavola cade.",
+  "acceso": "Dopo la caduta si ferma, si raddrizza e ritrova la linea.",
+  "spento": "L'altalena è una salita come le altre.",
+  "spegni_se": "Crede di essere sull'altalena dopo un dosso.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La tavola cade da +21 a -22 gradi: il robot si ferma, aspetta il giroscopio e ricontrolla la linea.",
+  "esempio_spento": "Dopo la caduta della tavola il robot riparte subito, storto, e perde la linea."
+ },
+ "ROLLIO_POSITIVO_A_DESTRA": {
+  "cosa": "NON cambia come guida il robot. Cambia solo una PAROLA: quando il robot è inclinato di lato, nella cabina e nella scatola nera si legge \"INCLINATO verso destra\" oppure \"verso sinistra\". Il giroscopio dà un numero (rollio) positivo o negativo: questo interruttore dice quale segno vuol dire destra.",
+  "acceso": "Rollio positivo = il robot è inclinato verso DESTRA.",
+  "esempio_acceso": "Il robot passa con le ruote di destra più in basso; il giroscopio dà +12: la cabina scrive \"INCLINATO verso destra 12 gradi\".",
+  "spento": "Rollio positivo = il robot è inclinato verso SINISTRA (è il valore di adesso).",
+  "esempio_spento": "Stessa situazione: la cabina scrive \"INCLINATO verso sinistra 12 gradi\".",
+  "spegni_se": "Prova da fare una volta sola: tenete il robot fermo con il lato DESTRO più basso. Se la cabina scrive \"sinistra\", cambiate questo interruttore.",
+  "consiglio": "non toccare (solo per la prova sopra)"
+ },
+ "INGRESSO_LOP_ANNULLA": {
+  "cosa": "Entrare nell'arena dura qualche secondo: il robot si ferma sulla striscia argento, si centra, attraversa la porta. Se proprio in quei secondi si spegne lo switch (LoP), questo interruttore decide se l'ingresso vale o no.",
+  "acceso": "Switch spento durante l'ingresso = l'ingresso NON conta. Quando si riaccende, il robot riparte dal seguilinea e deve ritrovare la striscia argento per entrare.",
+  "esempio_acceso": "Il robot si sta centrando sull'argento, l'arbitro chiama LoP e lo rimette prima dell'ingresso: il robot scrive \"Ingresso interrotto: non conto l'arena\", segue la linea, ritrova l'argento ed entra davvero.",
+  "spento": "L'ingresso conta anche se è stato interrotto: alla ripartenza il robot crede di essere già dentro l'arena.",
+  "esempio_spento": "11/12: robot fermo fuori dall'arena, ma in cabina \"Sono entrato nell'arena\": cerca le palline in mezzo alla pista.",
+  "spegni_se": "Dopo una LoP all'ingresso il robot non riesce più a entrare.",
+  "consiglio": "lascia ACCESO"
+ },
+ "ARGENTO_OGGETTO": {
+  "cosa": "La striscia ARGENTO sul pavimento segna l'ingresso dell'arena. Ma anche la scatola dell'ostacolo può essere scambiata per argento da YOLO. Questo interruttore distingue le due cose.",
+  "acceso": "Quando YOLO dice \"argento\", il robot controlla: se il laser davanti vede qualcosa a meno di 25 cm E più del 20% della parte alta dell'immagine è colorata, è l'OSTACOLO, non l'ingresso. Allora lo aggira invece di entrare.",
+  "esempio_acceso": "La scatola di cartone dell'ostacolo, vista da vicino, sembra argento: il robot scrive \"Ingresso ANNULLATO: è l'OSTACOLO\" e la aggira.",
+  "spento": "Ogni volta che YOLO dice \"argento\" il robot pensa all'ingresso dell'arena.",
+  "esempio_spento": "26/11, V60: davanti alla scatola dell'ostacolo il robot ha scritto \"Sono entrato nell'arena\" in mezzo alla pista e ha cominciato a cercare le palline.",
+  "spegni_se": "Il robot non entra all'ingresso VERO dell'arena perché crede di avere davanti l'ostacolo (per esempio se c'è un oggetto colorato vicino all'ingresso).",
+  "consiglio": "lascia ACCESO"
+ },
+ "RICERCA_A_SCATTI": {
+  "cosa": "In arena cerca le palline girando a scatti, da fermo.",
+  "acceso": "Foto ferme e nitide, giro completo.",
+  "spento": "Cerca girando di continuo.",
+  "spegni_se": "È troppo lento a trovare le palline.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "In arena il robot gira, si ferma, scatta la foto, gira ancora: le palline si vedono nitide.",
+  "esempio_spento": "Il robot gira continuamente e le foto vengono mosse: alcune palline non si vedono."
+ },
+ "ARENA_UNA_VOLTA": {
+  "cosa": "Dopo essere uscito dall'arena, un'altra striscia argento non lo fa rientrare.",
+  "acceso": "Fa dietrofront e cerca la linea giusta.",
+  "spento": "Può rientrare nell'arena.",
+  "spegni_se": "Mai: rientrare fa perdere tempo.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Dopo l'uscita il robot rivede l'argento dell'ingresso: fa dietrofront e cerca la linea giusta.",
+  "esempio_spento": "Il robot rientra nell'arena e rifà tutto, perdendo minuti."
+ },
+ "LOP_TIENE_LA_GARA": {
+  "cosa": "Regola generale delle LoP, sopra le altre tre (ARENA_LIBERA_DOPO_LOP, ARENA_RIENTRO_USCITA, LOP_RIFAI_ARENA). Quando lo switch si riaccende, il programma deve capire: è una LoP nella stessa gara, o una gara nuova?",
+  "acceso": "Se lo switch è stato spento MENO di 2 minuti è una LoP: palline portate, arena fatta e uscita fatta restano come erano, e si applicano le regole delle LoP. Oltre i 2 minuti (o alla prima accensione) è una gara nuova e si azzera tutto.",
+  "esempio_acceso": "LoP dopo l'altalena, con l'arena già fatta: switch spento 10 s. Alla ripartenza il robot sa che l'arena è fatta e alla linea rossa si ferma per l'arrivo.",
+  "spento": "OGNI accensione dello switch è una gara nuova: palline, arena e uscita si azzerano.",
+  "esempio_spento": "16/11: a ogni LoP \"NUOVA RUN: contatori azzerati\"; dopo una LoP oltre l'arena, alla linea rossa il robot non si fermava perché per lui la gara non era finita.",
+  "spegni_se": "Mai in gara.",
+  "consiglio": "lascia ACCESO"
+ },
+ "ARENA_CONFERMA_PRESA": {
+  "cosa": "Prima di prendere una pallina la riguarda da vicino: grandezza e colore giusti.",
+  "acceso": "Non prende la nera al posto dell'argento.",
+  "spento": "Prende appena YOLO la vede grande.",
+  "spegni_se": "Rinuncia a palline vere.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La pallina sembra argento ma da vicino il colore è scuro: il robot non la prende come argento.",
+  "esempio_spento": "19/11, V54: il robot ha caricato la nera credendola argento e l'ha portata nel verde."
+ },
+ "ARENA_LIBERA_DOPO_LOP": {
+  "cosa": "Una delle tre regole delle LoP che riguardano l'arena (le altre: ARENA_RIENTRO_USCITA e LOP_RIFAI_ARENA). Conta DOVE era il robot quando è stato spento lo switch. Questa vale se era DENTRO l'arena e NON aveva ancora finito le palline.",
+  "acceso": "Alla ripartenza il robot fa la RICERCA LIBERA: non si fida del conto di prima (\"ho già portato 1 argento\"). Riguarda tutta l'arena e porta OGNI pallina che vede nel suo triangolo: argento nel verde, nera nel rosso. Se per 60 s non trova niente, cerca l'uscita. Idea di Battista.",
+  "esempio_acceso": "Il robot ha portato una pallina NERA nel verde credendola argento, poi LoP: alla ripartenza cerca tutto, rivede le palline rimaste e le porta ognuna al posto giusto.",
+  "spento": "Alla ripartenza il robot continua il conto di prima e cerca solo le palline che secondo lui mancano.",
+  "esempio_spento": "19/11, V54: il robot credeva di aver portato le due argento (una era la nera) e ha cercato solo la nera per sempre, anche dopo le LoP.",
+  "spegni_se": "Dopo una LoP in arena il robot riporta palline già messe nel triangolo giusto e perde tempo.",
+  "consiglio": "lascia ACCESO"
+ },
+ "ARENA_TEMPO_MAX": {
+  "cosa": "Tempi massimi in arena: senza palline per 60 s fa la ricerca libera, poi esce.",
+  "acceso": "Non resta nell'arena per sempre.",
+  "spento": "Cerca finché non le trova tutte.",
+  "spegni_se": "Esce con palline ancora da prendere.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "60 s senza trovare palline: il robot passa alla ricerca libera, dopo altri 60 s cerca l'uscita.",
+  "esempio_spento": "Una pallina nascosta dietro il triangolo: il robot la cerca fino alla fine del tempo di gara."
+ },
+ "ARENA_TEMPO_DA_SCARICO": {
+  "cosa": "(Gioele, V72) In arena c'è un tempo massimo: se il robot passa 60 s senza portare palline, cambia strategia (ricerca libera, poi uscita). Questo interruttore decide DA QUANDO si contano i 60 s dopo la prima argento.",
+  "acceso": "Il conto dei 60 s riparte quando il robot LASCIA la prima argento nel triangolo. Il tempo del viaggio fino al triangolo non viene tolto alla ricerca della seconda.",
+  "esempio_acceso": "Il robot prende la prima argento e impiega 25 s per portarla nel triangolo verde: per cercare la seconda argento ha ancora 60 s interi.",
+  "spento": "Come la V71: il conto parte da quando il robot ha PRESO la pallina, quindi il viaggio fino al triangolo consuma il tempo della ricerca.",
+  "esempio_spento": "Stesso viaggio di 25 s: per la seconda argento restano solo 35 s, poi il robot passa alla ricerca libera e (simulatore, seme 2007) porta la nera prima della seconda argento.",
+  "spegni_se": "Il robot resta troppo a lungo in arena senza trovare la seconda argento.",
+  "consiglio": "lascia ACCESO"
+ },
+ "LOP_RIFAI_ARENA": {
+  "cosa": "Una delle tre regole delle LoP che riguardano l'arena (le altre: ARENA_LIBERA_DOPO_LOP e ARENA_RIENTRO_USCITA). Vale se il robot era GIÀ USCITO dall'arena e viene rimesso dall'arbitro al checkpoint PRIMA dell'arena.",
+  "acceso": "Per 60 s dopo la ripartenza la striscia argento dell'ingresso vale di nuovo: se il robot la ritrova, rientra e fa la ricerca libera (rimette a posto le palline). Se in 60 s non la ritrova, l'arena resta fatta.",
+  "esempio_acceso": "LoP subito dopo l'uscita, l'arbitro rimette il robot prima dell'arena: il robot rivede l'argento, rientra, controlla le palline ed esce di nuovo.",
+  "spento": "L'arena resta fatta: se il robot rivede l'argento dell'ingresso fa dietrofront (ARENA_UNA_VOLTA) e cerca un'altra strada.",
+  "esempio_spento": "Prova del 19/11 nel simulatore: rimesso prima dell'arena, il robot ha fatto dietrofront davanti all'ingresso, ha preso una linea sbagliata e ha fatto altre 2 LoP.",
+  "spegni_se": "Il robot rientra nell'arena quando non serve (per esempio se l'arbitro lo rimette DOPO l'arena e lui rivede un argento).",
+  "consiglio": "lascia ACCESO, ma il 15/12 alle 09:06 era SPENTO dal BIOS: rimettetelo come il codice (tasto C)"
+ },
+ "ARENA_RIENTRO_USCITA": {
+  "cosa": "Una delle tre regole delle LoP che riguardano l'arena (le altre: ARENA_LIBERA_DOPO_LOP e LOP_RIFAI_ARENA). Vale se, quando è stato spento lo switch, il robot era DENTRO l'arena, aveva GIÀ portato tutte le palline e stava cercando l'USCITA.",
+  "acceso": "Alla ripartenza l'arena resta \"completa\": il robot cerca subito l'uscita, senza ricominciare con le palline.",
+  "esempio_acceso": "Palline tutte nei triangoli, il robot si incastra in un angolo cercando l'uscita, LoP: rimesso nell'arena, va subito a cercare la porta d'uscita.",
+  "spento": "Alla ripartenza vale la regola ARENA_LIBERA_DOPO_LOP: il robot rifà la ricerca libera delle palline, anche se le aveva già portate tutte.",
+  "esempio_spento": "23/11, V57: dopo la LoP il robot ha cercato palline che non c'erano per 69 s, prima di tornare all'uscita.",
+  "spegni_se": "Il robot esce dall'arena dopo una LoP lasciando palline fuori dal triangolo.",
+  "consiglio": "lascia ACCESO"
+ },
+ "PALLINA_BORDO_RIPROVA": {
+  "cosa": "Pallina tagliata dal bordo della foto: si gira e la riguarda prima di prenderla.",
+  "acceso": "La prende al centro, al primo colpo.",
+  "spento": "Va verso la pallina anche se tagliata.",
+  "spegni_se": "Gira troppo per niente.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La pallina è a metà sul bordo della foto: il robot si gira verso di lei, la riguarda al centro e la prende.",
+  "esempio_spento": "16/11, V50: presa mancata perché la pallina era tagliata dal bordo."
+ },
+ "SCARICO_GRADUALE": {
+  "cosa": "(Gioele, V72) Si avvicina al triangolo guidato dal laser, con 1 cm di margine.",
+  "acceso": "Non urta il bordo del triangolo.",
+  "spento": "Come la V71 (avanza a tempo).",
+  "spegni_se": "La pallina cade fuori dal triangolo.",
+  "consiglio": "lascia ACCESO (15/12: funziona)",
+  "esempio_acceso": "Davanti al triangolo il robot rallenta guardando il laser e si ferma a 9-11 cm dal bordo (15/12: nessun urto).",
+  "esempio_spento": "Il robot avanza a tempo e a volte urta il bordo del triangolo."
+ },
+ "AZZERA_CONTATORI_A_OGNI_AVVIO": {
+  "cosa": "Interruttore \"generale\" dell'accensione dello switch. Quando lo switch si riaccende, il programma fa i suoi conti: gara nuova o LoP? (vedi LOP_TIENE_LA_GARA). Questo interruttore decide se quei conti si fanno o no.",
+  "acceso": "A ogni accensione dello switch il programma decide: gara nuova (azzera palline, arena, uscita) oppure LoP (rimisura la direzione delle piastrelle e applica le regole delle LoP: ARENA_LIBERA_DOPO_LOP, ARENA_RIENTRO_USCITA, LOP_RIFAI_ARENA).",
+  "esempio_acceso": "LoP dentro l'arena: il robot scrive \"LoP dentro l'arena: quando rientro faccio la RICERCA LIBERA\" e alla ripartenza la fa.",
+  "spento": "Quando lo switch si riaccende NON succede niente di speciale: niente gara nuova, ma anche NIENTE regole delle LoP (le altre tre regole non partono mai) e la direzione delle piastrelle non si rimisura. Il robot riparte come se lo switch non fosse mai stato spento.",
+  "esempio_spento": "15/12 09:06 era SPENTO: dopo una LoP in arena il robot avrebbe continuato il conto vecchio delle palline, senza ricerca libera. E per fare una gara nuova bisogna chiudere e riaprire il programma.",
+  "spegni_se": "Mai in gara.",
+  "consiglio": "lascia ACCESO (il 15/12 era SPENTO dal BIOS: rimettetelo come il codice, tasto C)"
+ },
+ "PARETE_STIMA": {
+  "cosa": "Lungo i muri dell'arena capisce la direzione vera del muro dal laser laterale.",
+  "acceso": "Segue i muri dritto anche se la bussola sbaglia un po'.",
+  "spento": "Si fida solo della bussola.",
+  "spegni_se": "Si storce lungo i muri.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La bussola sbaglia di 5 gradi: il laser laterale vede il muro che si avvicina e il robot corregge la direzione.",
+  "esempio_spento": "Il robot segue la bussola sbagliata e va a sbattere piano contro il muro."
+ },
+ "PARETE_ANGOLO_STALLO": {
+  "cosa": "Muro davanti vicino che non si avvicina più: è un angolo, gira.",
+  "acceso": "Non resta bloccato negli angoli.",
+  "spento": "Può spingere nell'angolo.",
+  "spegni_se": "Gira prima di arrivare al muro.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Muro davanti a 14 cm che non si avvicina da 4 s: il robot capisce che è un angolo e gira.",
+  "esempio_spento": "23/11 12:45, V57: bloccato in un angolo cercando l'uscita, poi LoP."
+ },
+ "USCITA_DISCESA_FUORI": {
+  "cosa": "Uscendo dall'arena, se il muso scende è già fuori.",
+  "acceso": "Non torna dentro per un falso 'non avanzo'.",
+  "spento": "Può tornare dentro uscendo in discesa.",
+  "spegni_se": "Crede di essere fuori quando non lo è.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Fuori dalla porta c'è una discesa: il muso scende e il robot capisce di essere già fuori.",
+  "esempio_spento": "26/11, V61: uscito in discesa, un falso \"non avanzo\" lo ha riportato dentro."
+ },
+ "USCITA_CORTA": {
+  "cosa": "Uscendo, si ferma appena la striscia nera è passata e vede la linea.",
+  "acceso": "Riparte dalla linea giusta.",
+  "spento": "Esce di 45 cm e può prendere un'altra linea.",
+  "spegni_se": "Si ferma troppo presto, ancora nella porta.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La striscia nera passa sotto la camera e si vede la linea: il robot si ferma e riparte col seguilinea.",
+  "esempio_spento": "01/12, V63: il robot è andato 45 cm oltre e ha preso la linea di un'altra piastrella."
+ },
+ "USCITA_CAMERA_ESCI_BENE": {
+  "cosa": "Se trova l'uscita con la camera, esce guardando il pavimento.",
+  "acceso": "Nero = uscita, argento = era l'ingresso.",
+  "spento": "Esce senza controllare.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La camera vede una porta: sotto il muso c'è nero, è l'uscita, il robot esce.",
+  "esempio_spento": "La porta era l'ingresso (argento) ma il robot esce lo stesso."
+ },
+ "USCITA_GUARDA_PRIMA": {
+  "cosa": "Per cercare l'uscita prima gira sul posto e guarda con la camera, poi (se serve) fa il giro dei muri.",
+  "acceso": "Di solito trova l'uscita in pochi secondi.",
+  "spento": "Solo il giro dei muri (anche 2 minuti).",
+  "spegni_se": "Confonde l'ingresso con l'uscita.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il robot gira sul posto, la camera vede l'uscita al terzo passo: ci va dritto.",
+  "esempio_spento": "Solo il giro dei muri: 01/12 fino a 165 s per trovare l'uscita."
+ },
+ "USCITA_DIRETTA": {
+  "cosa": "(Gioele, V72) Dopo l'ultima pallina si stacca dal triangolo e cerca subito la porta.",
+  "acceso": "Risparmia il giro di ricerca finale.",
+  "spento": "Come la V71.",
+  "spegni_se": "Esce con una pallina ancora in arena.",
+  "consiglio": "lascia ACCESO (15/12: funziona)",
+  "esempio_acceso": "15/12: dopo la nera il robot scrive \"Ultimo deposito: mi stacco e cerco la porta\" e va subito all'uscita.",
+  "esempio_spento": "Dopo l'ultima pallina il robot fa ancora un giro di ricerca delle palline prima di uscire."
+ },
+ "USCITA_CONFERMA_RAPIDA": {
+  "cosa": "(Gioele, V72) Per trovare l'uscita, il robot gira sul posto a passi di 45 gradi e guarda con la camera dell'arena (giro completo, circa 14 s). Questo interruttore gli permette di fermare il giro prima, se è SICURO di aver visto l'uscita.",
+  "acceso": "Quando la camera vede l'uscita al centro dell'immagine con sicurezza alta (almeno 75%), il robot scatta una SECONDA foto da fermo. Se anche la seconda la vede nello stesso punto (e lì non c'è l'ingresso né una porta già scartata), ci va subito; il pavimento (striscia nera) resta il controllo finale.",
+  "esempio_acceso": "Al secondo passo di 45 gradi la camera vede l'uscita dritta davanti, la seconda foto lo conferma: il robot interrompe il giro e va verso la porta.",
+  "spento": "Come la V71: il robot finisce sempre il giro completo e poi sceglie la porta migliore fra tutte quelle viste.",
+  "esempio_spento": "Stessa situazione: il robot gira ancora 6 volte (circa 10 s in più) prima di andare verso la stessa uscita.",
+  "spegni_se": "Il robot va verso l'INGRESSO credendolo l'uscita (camera che confonde le due porte).",
+  "consiglio": "lascia ACCESO"
+ },
+ "USCITA_IMMAGINE_FERMA": {
+  "cosa": "Mentre il robot passa la porta per USCIRE dall'arena, controlla di andare davvero avanti guardando la camera della linea (quella verso il pavimento).",
+  "acceso": "Se l'immagine della camera della linea non cambia per 1,2 s mentre le ruote spingono, il robot è incastrato contro lo stipite della porta: lo dice (\"non avanzo\"), arretra, si sposta di lato e riprova.",
+  "esempio_acceso": "Il robot entra nella porta un po' storto e il fianco tocca lo stipite: le ruote girano ma il pavimento sotto la camera è sempre uguale. Dopo 1,2 s arretra, si raddrizza e passa.",
+  "spento": "Il controllo non c'è: si accorge di essere bloccato solo con i laser o con il tempo massimo.",
+  "esempio_spento": "Il robot spinge contro lo stipite per molti secondi senza muoversi, finché non scade il tempo del tentativo.",
+  "spegni_se": "Il robot arretra mentre sta uscendo davvero (pavimento tutto uguale, senza disegni, che sembra fermo anche quando si muove).",
+  "consiglio": "lascia ACCESO"
+ },
+ "FERMO_DOPO_ARRIVO": {
+  "cosa": "Arena fatta e linea rossa: resta fermo fino allo switch spento.",
+  "acceso": "Gara finita, non riparte.",
+  "spento": "Dopo la linea rossa continua.",
+  "spegni_se": "Mai in gara.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Linea rossa dopo l'arena: il robot si ferma e non si muove più.",
+  "esempio_spento": "Il robot supera la linea rossa e continua."
+ },
+ "ARRIVO_SULLA_ROSSA": {
+  "cosa": "Alla linea rossa ci va sopra e si ferma lì.",
+  "acceso": "Si ferma con le ruote sopra la rossa.",
+  "spento": "Si ferma appena la vede (6 cm prima).",
+  "spegni_se": "Supera la rossa.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il robot avanza finché la rossa è sotto le ruote e resta fermo 10 s.",
+  "esempio_spento": "16/11: il robot si fermava con la rossa ancora 6 cm davanti al muso."
+ },
+ "FESTA": {
+  "cosa": "Festeggiamento all'arrivo (luci, braccio).",
+  "acceso": "Fa la festa.",
+  "spento": "Si ferma e basta.",
+  "spegni_se": "Quando volete.",
+  "consiglio": "a piacere",
+  "esempio_acceso": "Fermo sulla rossa per 10 s, poi luci e braccio che si muove.",
+  "esempio_spento": "Fermo sulla rossa e basta."
+ },
+ "SWITCH_CONFERMA": {
+  "cosa": "Uno switch 'spento' per un attimo (disturbo) non cambia fase.",
+  "acceso": "Ferma i motori ma aspetta 0,5 s prima di credere allo switch.",
+  "spento": "Un disturbo lo faceva saltare all'arena in mezzo alla pista.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Un disturbo fa leggere lo switch spento per 0,1 s: i motori si fermano un attimo ma la fase non cambia.",
+  "esempio_spento": "16/11, V50: il programma è saltato all'arena in mezzo alla pista."
+ },
+ "BUSSOLA_STIMATA": {
+  "cosa": "Se il giroscopio si blocca o l'Arduino tace, stima la rotta dai motori.",
+  "acceso": "Le rotazioni finiscono quasi giuste anche senza bussola.",
+  "spento": "Senza bussola la rotta è 0 e le rotazioni non finiscono.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il giroscopio si blocca: il robot stima la rotta dai motori e le rotazioni finiscono quasi giuste.",
+  "esempio_spento": "Con il giroscopio bloccato le rotazioni non finiscono mai."
+ },
+ "BUSSOLA_TOGLI_SALTI": {
+  "cosa": "Toglie i salti impossibili della bussola (es. +52 gradi in un istante).",
+  "acceso": "Le svolte non si rovinano per un salto.",
+  "spento": "Si fida di ogni lettura.",
+  "spegni_se": "Le svolte vanno storte senza motivo.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La bussola salta di +52 gradi in un attimo: il salto viene tolto e la svolta si completa.",
+  "esempio_spento": "26/11, V61: il verde a sinistra dopo l'altalena visto ma svolta rovinata dal salto."
+ },
+ "ARDUINO_RICONNETTI": {
+  "cosa": "Arduino staccato (errore USB): ferma i motori e riapre la porta.",
+  "acceso": "Non guida alla cieca con dati vecchi.",
+  "spento": "Rischio di 45 s alla cieca (26/11).",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il cavo USB dell'Arduino si stacca: motori fermi, la porta viene riaperta, poi \"riconnesso\".",
+  "esempio_spento": "26/11, V62: robot alla cieca per 45 s con i dati vecchi dei laser."
+ },
+ "ARDUINO_AVVIO_SENZA_ATTESA": {
+  "cosa": "Il programma e la cabina partono anche se l'Arduino non c'è ancora.",
+  "acceso": "Cabina subito, l'Arduino arriva con lo switch.",
+  "spento": "Il programma aspetta l'Arduino prima di partire.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Robot acceso con lo switch spento: la cabina c'è già, l'Arduino arriva quando si accende lo switch.",
+  "esempio_spento": "10/12: la cabina partiva solo dopo aver acceso lo switch."
+ },
+ "LASER_ASPETTA_ARDUINO": {
+  "cosa": "Arduino zitto o appena ripartito: prima di decidere aspetta dati veri (max 3 s).",
+  "acceso": "Niente 'muro a 0 cm' finti.",
+  "spento": "Usa i laser anche quando valgono 0.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "L'Arduino è appena ripartito: il robot aspetta 0,5 s di dati veri prima di guardare i laser.",
+  "esempio_spento": "10/12: \"muro a 0 cm\" sulla striscia d'uscita, 2 minuti persi."
+ },
+ "LASER_ASPETTA_ARDUINO_ASSENTE": {
+  "cosa": "Arduino scollegato (porta USB sparita): aspetta che torni (max 60 s).",
+  "acceso": "Niente decisioni coi laser a zero.",
+  "spento": "Dopo 3 s usa gli zeri.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La porta USB sparisce per 7 s: il robot aspetta che torni prima di decidere.",
+  "esempio_spento": "11/12: \"muro a 0 cm\" con l'Arduino scollegato."
+ },
+ "ARDUINO_RIALLINEA_ROTTA": {
+  "cosa": "Dopo un riavvio dell'Arduino la rotta riparte da quella di prima.",
+  "acceso": "Le direzioni salvate (porta, linea) restano valide.",
+  "spento": "La bussola ricomincia da un'altra rotta.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Dopo un riavvio dell'Arduino la bussola riparte da 0, ma il robot la riallinea alla rotta di prima.",
+  "esempio_spento": "Dopo il riavvio la direzione della porta salvata non è più giusta."
+ },
+ "CAM_ARENA_RITARA_IN_ARENA": {
+  "cosa": "Entrando nell'arena ritara la luce della camera arena.",
+  "acceso": "Vede bene le palline con la luce dell'arena.",
+  "spento": "Tiene la taratura dell'avvio.",
+  "spegni_se": "Le foto dell'arena vengono scure o bruciate.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Entrando nell'arena la camera si ritara: 10 ms invece dei 50 ms dell'avvio, le palline si vedono bene.",
+  "esempio_spento": "23/11, V56: camera bloccata a 48 ms, la nera sembrava argento."
+ },
+ "LUCE_AVVISI": {
+  "cosa": "Avvisa in cabina se la luce è troppa o troppo poca.",
+  "acceso": "Scrive 'LUCE: ...'.",
+  "spento": "Nessun avviso.",
+  "spegni_se": "Gli avvisi sono sbagliati.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Pavimento troppo scuro: in cabina \"LUCE: camera linea troppo SCURA\".",
+  "esempio_spento": "Nessuna scritta: ci si accorge della luce solo guardando le camere."
+ },
+ "CAM_ARENA_AUTOESPOSIZIONE": {
+  "cosa": "La camera arena regola da sola la luce all'avvio.",
+  "acceso": "Esposizione automatica, poi bloccata.",
+  "spento": "Esposizione fissa.",
+  "spegni_se": "Solo dopo le misure della luce.",
+  "consiglio": "non toccare",
+  "esempio_acceso": "All'avvio la camera arena sceglie da sola la luce, poi la blocca.",
+  "esempio_spento": "Luce della camera arena fissa: con luci diverse le foto sono scure o bruciate."
+ },
+ "CAM_ARENA_BLOCCA_ESPOSIZIONE": {
+  "cosa": "Dopo l'assestamento blocca la luce della camera arena.",
+  "acceso": "Foto tutte uguali, YOLO più sicuro.",
+  "spento": "La luce cambia foto per foto.",
+  "spegni_se": "Solo dopo le misure della luce.",
+  "consiglio": "non toccare",
+  "esempio_acceso": "Luce della camera arena bloccata: tutte le foto delle palline sono uguali.",
+  "esempio_spento": "La luce cambia foto per foto e YOLO è meno sicuro."
+ },
+ "CAM_VISTA_ABILITATA": {
+  "cosa": "Controllo VISTA all'avvio: le camere vedono bene?",
+  "acceso": "Scrive 'VISTA OK' o 'ATTENZIONE' all'avvio.",
+  "spento": "Nessun controllo.",
+  "spegni_se": "Mai: è solo un controllo.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "All'avvio in cabina \"VISTA OK\" oppure \"ATTENZIONE: troppa luce\".",
+  "esempio_spento": "Nessun controllo all'avvio."
+ },
+ "SALVA_FOTO": {
+  "cosa": "Salva le foto del percorso (per riaddestrare YOLO).",
+  "acceso": "Foto in ~/OneDrive/Incroci (il robot non rallenta).",
+  "spento": "Nessuna foto.",
+  "spegni_se": "Il disco si riempie.",
+  "consiglio": "a piacere",
+  "esempio_acceso": "Le foto degli incroci finiscono in ~/OneDrive/Incroci per riaddestrare YOLO.",
+  "esempio_spento": "Nessuna foto salvata."
+ },
+ "BLOCCA_ESPOSIZIONE": {
+  "cosa": "Taratura vecchia delle camere (prima della V46).",
+  "acceso": "Blocca l'esposizione all'avvio.",
+  "spento": "Non la blocca (la camera linea ha la sua taratura).",
+  "spegni_se": "Lasciatelo spento.",
+  "consiglio": "non toccare",
+  "esempio_acceso": "Taratura vecchia: blocca le camere all'avvio.",
+  "esempio_spento": "La camera linea usa la sua taratura (CAM_LINEA_AUTOTARATURA)."
+ },
+ "CAM_LINEA_AUTOTARATURA": {
+  "cosa": "All'avvio la camera linea si tara da sola: LED accesi, luce bloccata, soglia del nero calcolata.",
+  "acceso": "Soglia del nero adatta alla luce di quel momento.",
+  "spento": "Soglia fissa (110) e luce automatica.",
+  "spegni_se": "Il robot non vede la linea dopo l'avvio.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "All'avvio: \"CAMERA LINEA: soglia 121 (Otsu)\", nero 58 e bianco 180.",
+  "esempio_spento": "Soglia fissa 110 e luce automatica (16/11 12:00: arrivo a 391 s)."
+ },
+ "CAM_LINEA_RITARA_ALLO_SWITCH": {
+  "cosa": "Se la taratura all'avvio è venuta male, la rifà quando si accende lo switch.",
+  "acceso": "Seconda possibilità di taratura.",
+  "spento": "Resta quella dell'avvio.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Taratura venuta male all'avvio (robot in mano): \"Rifaccio la taratura\" quando parte la gara.",
+  "esempio_spento": "Resta la taratura sbagliata o quella di riserva."
+ },
+ "CAM_LINEA_FUOCO_MANUALE": {
+  "cosa": "Fuoco fisso della camera linea (8,3 cm dal pavimento).",
+  "acceso": "Immagine sempre a fuoco sulla pista.",
+  "spento": "Autofocus (la camera può mettere a fuoco altro).",
+  "spegni_se": "Dopo aver cambiato lente o altezza della camera.",
+  "consiglio": "non toccare",
+  "esempio_acceso": "La pista è sempre a fuoco, a 8,3 cm.",
+  "esempio_spento": "L'autofocus a volte mette a fuoco male e la linea è sfocata."
+ },
+ "CAM_LINEA_BLOCCA_ESPOSIZIONE": {
+  "cosa": "Durante la taratura blocca la luce della camera linea.",
+  "acceso": "Luce uguale per tutta la gara.",
+  "spento": "La luce cambia da sola.",
+  "spegni_se": "Solo con il prof.",
+  "consiglio": "non toccare",
+  "esempio_acceso": "Luce della camera linea uguale per tutta la gara: la soglia del nero resta giusta.",
+  "esempio_spento": "La luce cambia da sola e la soglia del nero può non andare più bene."
+ },
+ "CAM_ARENA_TEMPO_MAX": {
+  "cosa": "Se la camera arena si blocca, il programma non si pianta.",
+  "acceso": "Dopo 1,5 s scrive 'CAMERA ARENA FERMA' e cerca l'uscita lungo i muri.",
+  "spento": "Il programma può restare fermo (53 minuti il 3/12).",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "La camera arena si blocca: \"CAMERA ARENA FERMA\" e il robot cerca l'uscita lungo i muri.",
+  "esempio_spento": "03/12: programma fermo 53 minuti."
+ },
+ "CABINA_ALTO_CONTRASTO": {
+  "cosa": "Colori della cabina più chiari e leggibili.",
+  "acceso": "Scritte bianche, colori accesi.",
+  "spento": "Colori di prima.",
+  "spegni_se": "A gusto.",
+  "consiglio": "a piacere",
+  "esempio_acceso": "Scritte bianche e colori accesi, leggibili anche da lontano.",
+  "esempio_spento": "Colori più scuri, come prima."
+ },
+ "PANNELLO": {
+  "cosa": "Finestra vecchia 'ClaudeRob - STATO' oltre alla cabina.",
+  "acceso": "Si apre anche la finestra (con le camere grandi).",
+  "spento": "Solo la cabina nel terminale.",
+  "spegni_se": "Lasciatelo spento: rallenta.",
+  "consiglio": "lascia SPENTO",
+  "esempio_acceso": "Si apre anche la finestra STATO con le camere grandi.",
+  "esempio_spento": "Solo la cabina nel terminale."
+ },
+ "FINESTRE_CAMERE": {
+  "cosa": "Finestre vecchie di OpenCV con le camere.",
+  "acceso": "Si aprono le finestre delle camere.",
+  "spento": "Camere solo nella cabina.",
+  "spegni_se": "Lasciatelo spento: si bloccavano.",
+  "consiglio": "lascia SPENTO",
+  "esempio_acceso": "Si aprono le finestre delle due camere.",
+  "esempio_spento": "Le camere si vedono solo nella cabina."
+ },
+ "UN_SOLO_PROGRAMMA": {
+  "cosa": "Non fa partire un secondo programma del robot se uno sta già girando.",
+  "acceso": "Due programmi non comandano gli stessi motori.",
+  "spento": "Pericoloso.",
+  "spegni_se": "Mai.",
+  "consiglio": "non toccare",
+  "esempio_acceso": "Lanci il programma due volte: il secondo scrive l'avviso ed esce.",
+  "esempio_spento": "Due programmi comandano gli stessi motori: il robot impazzisce."
+ },
+ "SCATOLA_NERA": {
+  "cosa": "Registra la gara nella scatola nera.",
+  "acceso": "File run_... in ~/OneDrive/ScatolaNera.",
+  "spento": "Niente registrazione: non si può capire cosa è successo.",
+  "spegni_se": "Mai.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Ogni gara finisce in run_...jsonl e si può analizzare.",
+  "esempio_spento": "Dopo la gara non si sa cosa è successo."
+ },
+ "SCATOLA_FOTO": {
+  "cosa": "Nella scatola nera anche le foto piccole delle camere.",
+  "acceso": "La moviola mostra cosa vedeva il robot.",
+  "spento": "File più piccoli, senza foto.",
+  "spegni_se": "I file diventano troppo grandi da mandare.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Nella moviola si vede cosa vedevano le camere.",
+  "esempio_spento": "File più piccoli, ma senza le immagini."
+ },
+ "CRUSCOTTO": {
+  "cosa": "Pagina web 3D del robot (http://IP-del-robot:8000).",
+  "acceso": "Solo in laboratorio.",
+  "spento": "In gara: niente Wi-Fi.",
+  "spegni_se": "Sempre in gara (regolamento).",
+  "consiglio": "solo laboratorio",
+  "esempio_acceso": "In laboratorio dal PC: http://192.168.2.221:8000.",
+  "esempio_spento": "Niente pagina web (in gara il Wi-Fi non è permesso)."
+ },
+ "DEBUG": {
+  "cosa": "Scrive tutto a ogni ciclo.",
+  "acceso": "Molte scritte, il robot rallenta, la cabina non si vede.",
+  "spento": "Normale.",
+  "spegni_se": "Lasciatelo spento.",
+  "consiglio": "lascia SPENTO",
+  "esempio_acceso": "Scritte a ogni ciclo, utili solo per cercare un errore.",
+  "esempio_spento": "Programma normale."
+ },
+ "SQUADRA": {
+  "cosa": "Comunicazione con il robot compagno (prove a squadre / SuperTeam).",
+  "acceso": "Apre Wi-Fi e Bluetooth per parlare col compagno.",
+  "spento": "Nessuna comunicazione (gare normali).",
+  "spegni_se": "Sempre, tranne nelle prove a squadre.",
+  "consiglio": "lascia SPENTO",
+  "esempio_acceso": "Prova con la Justice League: i due robot si mandano messaggi.",
+  "esempio_spento": "Gara normale, nessuna comunicazione."
+ },
+ "SQUADRA_SPIKE_AVVIA": {
+  "cosa": "Collegato a un LEGO SPIKE, fa partire il suo programma.",
+  "acceso": "Lo SPIKE parte da solo.",
+  "spento": "Il programma dello SPIKE va avviato a mano.",
+  "spegni_se": "Il compagno vuole avviarlo lui.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il robot si collega allo SPIKE e fa partire il suo programma.",
+  "esempio_spento": "Bisogna premere il tasto sullo SPIKE."
+ },
+ "SQUADRA_PARTI_DOPO_MAX": {
+  "cosa": "Se il compagno non manda la parola in tempo, parte lo stesso.",
+  "acceso": "Dopo l'attesa massima parte.",
+  "spento": "Resta fermo.",
+  "spegni_se": "Le regole della prova dicono di aspettare.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il compagno non manda \"GO\": dopo l'attesa il robot parte lo stesso.",
+  "esempio_spento": "Il robot resta fermo ad aspettare."
+ },
+ "LUCE_SOCCORSO": {
+  "cosa": "Se la camera della linea ha la luce bloccata e il pavimento diventa quasi nero (ombra) o bruciato (sole), la rimette in automatico.",
+  "acceso": "Dopo 2 secondi di pavimento nero o bruciato la luce torna automatica e il robot continua a vedere la linea.",
+  "spento": "La luce resta bloccata: col sole o all'ombra il robot può vedere tutto nero (15/12).",
+  "spegni_se": "Scrive \"SOCCORSO\" quando la luce è normale.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Taratura fatta col sole, poi ombra: dopo 2 s \"LUCE: ... SOCCORSO\" e il robot vede di nuovo la linea.",
+  "esempio_spento": "15/12 09:06: tutto nero per 259 s."
+ },
+ "CAM_LINEA_RITARA_DOPO_SOCCORSO": {
+  "cosa": "Dopo un soccorso della luce, alla LoP successiva rifà la taratura della camera della linea.",
+  "acceso": "Robot fermo 2,5 s sulla linea, poi luce di nuovo bloccata e giusta.",
+  "spento": "Resta la luce automatica fino alla fine della gara.",
+  "spegni_se": "La ritaratura dopo la LoP viene male o fa perdere tempo.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Dopo il soccorso, alla LoP il robot si ferma 2,5 s sulla linea e rifà la taratura.",
+  "esempio_spento": "Resta la luce automatica fino alla fine della gara."
+ },
+ "CINGOLI": {
+  "cosa": "Il robot si muove coi due cingoli (un servo per lato).",
+  "acceso": "Due servo, ognuno col suo \"fermo\" dalla taratura (TaraCingoli.py).",
+  "spento": "Quattro ruote come il robot a ruote: serve solo per il vecchio simulatore.",
+  "spegni_se": "Mai sul robot coi cingoli.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il robot parte sulla linea: i due cingoli girano ognuno col suo fermo tarato e in rettilineo va dritto.",
+  "esempio_spento": "Il programma comanda quattro ruote che non ci sono: i cingoli girano coi numeri sbagliati e il robot sbanda."
+ },
+ "CINGOLI_FERMO_SENZA_SEGNALE": {
+  "cosa": "Come si ferma un cingolo: togliendo il segnale al servo invece di mandargli il \"fermo\".",
+  "acceso": "Il servo riceve zero impulsi e si ferma (se è un servo che si ferma senza segnale).",
+  "spento": "Il servo riceve il valore di \"fermo\" trovato con TaraCingoli.py.",
+  "spegni_se": "Accendilo solo se TaraCingoli.py (prova s) ha visto che i servo si fermano davvero senza segnale.",
+  "consiglio": "lascia SPENTO finché non è provato",
+  "esempio_acceso": "TaraCingoli.py ha visto che i servo stanno fermi senza impulsi: allo STOP il robot è fermo del tutto.",
+  "esempio_spento": "Allo STOP il servo riceve il suo fermo (per esempio 307): se il fermo è tarato bene il robot sta fermo."
+ },
+ "GY511": {
+  "cosa": "L'Arduino manda anche i numeri del GY-511 (accelerometro e bussola).",
+  "acceso": "Se il BNO055 manca, la rotta viene dal GY-511 (bussola + motori).",
+  "spento": "Il GY-511 non si usa.",
+  "spegni_se": "Il GY-511 non è montato o dà numeri strani.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il BNO055 si stacca a metà gara: la rotta continua col GY-511 e le girate restano quasi giuste.",
+  "esempio_spento": "Il BNO055 si stacca: la rotta la danno solo i motori, e dopo qualche girata sbaglia di parecchi gradi."
+ },
+ "ROTTA_FUSA": {
+  "cosa": "Solo col GY-511: la rotta la danno i motori e la bussola la corregge piano piano.",
+  "acceso": "I salti della bussola (ferro, motori) non spostano la rotta.",
+  "spento": "Rotta della sola bussola, salti compresi.",
+  "spegni_se": "Mai, se si usa il GY-511.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Col GY-511 il robot passa vicino al ferro sotto la pista: la bussola salta di 30 gradi ma la rotta resta ferma.",
+  "esempio_spento": "Stessa scena: la rotta salta di 30 gradi e il robot sterza per correggere un errore che non c'è."
+ },
+ "CUOPPO": {
+  "cosa": "Al posto della pinza il robot ha il cuoppo (cilindro con gli elastici).",
+  "acceso": "Presa e scarico col cuoppo.",
+  "spento": "Pinza del robot a ruote: sul cingolato non c'è.",
+  "spegni_se": "Mai sul robot coi cingoli.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "In arena il robot si mette sopra la pallina, il cuoppo scende, gli elastici la tengono e il cuoppo risale.",
+  "esempio_spento": "Il robot prova ad aprire e chiudere una pinza che non c'è: la pallina resta per terra."
+ },
+ "CUOPPO_LASER": {
+  "cosa": "Il laser dentro il cuoppo dice se la pallina è stata presa.",
+  "acceso": "Se il laser dice \"vuoto\" il robot riprova la presa.",
+  "spento": "Il robot si fida dello switch 1, come il robot a ruote.",
+  "spegni_se": "Il laser del cuoppo dà letture sbagliate (pallina presa ma \"vuoto\").",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il cuoppo risale ma la pallina è scappata: il laser dice vuoto e il robot riprova subito.",
+  "esempio_spento": "Stessa scena: il robot va al triangolo convinto di avere la pallina e scarica il vuoto."
+ },
+ "SCARICO_DI_SCHIENA": {
+  "cosa": "La pallina esce dall'apertura DIETRO il robot.",
+  "acceso": "Davanti al triangolo il robot si gira e ci arriva in retromarcia.",
+  "spento": "Scarica davanti, col muso verso il triangolo.",
+  "spegni_se": "Il cuoppo viene cambiato e la pallina esce davanti.",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Davanti al triangolo verde il robot fa mezzo giro, ci arriva di schiena e il cuoppo si gira: la pallina esce dietro, dentro il triangolo.",
+  "esempio_spento": "Il robot scarica col muso verso il triangolo: col cuoppo di adesso la pallina esce dalla parte sbagliata."
+ },
+ "PRESA_COL_LASER": {
+  "cosa": "Avvicinandosi alla pallina il robot usa il laser davanti (che la vede).",
+  "acceso": "Si ferma quando la pallina è proprio sotto il cuoppo (PRESA_LASER_CM).",
+  "spento": "Avanti e indietro a tempo, come la Cingoli V1 (nel simulatore: nessuna pallina presa).",
+  "spegni_se": "Il laser davanti non vede le palline (montato più in alto).",
+  "consiglio": "lascia ACCESO",
+  "esempio_acceso": "Il laser davanti vede la pallina a 12 cm: il robot avanza piano e si ferma quando è proprio sotto il cuoppo.",
+  "esempio_spento": "Il robot avanza per un tempo fisso: se la pallina era più lontana o più vicina il cuoppo scende a vuoto."
+ },
+ "SUONI": {
+  "cosa": "Il robot suona quando vede un verde e quando supera qualcosa.",
+  "acceso": "Suoni dalle casse della scheda WM8960 (mai attese: il robot non rallenta).",
+  "spento": "Robot muto.",
+  "spegni_se": "In gara i suoni disturbano, o la scheda audio non va.",
+  "consiglio": "a scelta della squadra",
+  "esempio_acceso": "Il robot vede un verde a sinistra: si sente il suono del verde dalle casse, e il robot non rallenta.",
+  "esempio_spento": "Il robot fa tutta la gara in silenzio: nessun aiuto a capire cosa ha visto."
+ }
+}

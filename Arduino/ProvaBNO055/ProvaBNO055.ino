@@ -22,6 +22,9 @@
 #include <Adafruit_BNO055.h>
 #include <Adafruit_Sensor.h>
 
+// 17/12: NDOF (con il magnetometro) come lo sketch V6 del robot a ruote, che sul robot funziona; IMUPLUS (senza
+// magnetometro) da riprovare: cambiate qui e rifate le prove A e B, poi mandate i numeri a Claude.
+const adafruit_bno055_opmode_t MODO = OPERATION_MODE_NDOF;
 uint8_t indirizzo = 0x28;
 Adafruit_BNO055 *bno = nullptr;
 float zero = 0;
@@ -65,14 +68,15 @@ void setup() {
   Serial.print("Chip ID: 0x"); Serial.print(id, HEX);
   Serial.println(id == 0xA0 ? " -> e' un BNO055 vero" : " -> NON e' 0xA0: non e' un BNO055 o non risponde bene");
   bno = new Adafruit_BNO055(55, indirizzo);
-  if (!bno->begin(OPERATION_MODE_IMUPLUS)) {
+  if (!bno->begin(MODO)) {
     Serial.println("begin() fallito: il BNO055 non parte. Saldature e alimentazione.");
     bno = nullptr;
     return;
   }
   delay(100);
   bno->setExtCrystalUse(true);
-  Serial.println("BNO055 acceso in IMUPLUS (giroscopio + accelerometro, senza bussola), quarzo esterno.");
+  Serial.println(MODO == OPERATION_MODE_NDOF ? "BNO055 acceso in NDOF (con la bussola), quarzo esterno."
+                                             : "BNO055 acceso in IMUPLUS (senza bussola), quarzo esterno.");
   Serial.println("tempo_s  rotta  rollio  beccheggio  taratura(sis/giro/acc)  temp  (z = azzera la rotta)");
 }
 
